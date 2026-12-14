@@ -56,9 +56,14 @@
      Unhinted: one underline. After the first hint: one dash per letter, revealed letters in orange.
      The selected blank's underline turns orange and you type right on it. */
   #headline .blank { position: relative; display: inline-block; vertical-align: baseline; cursor: pointer; white-space: nowrap; }
-  #headline .cells { display: flex; gap: 0.08em; }
-  #headline .cell { flex: 1; text-align: center; color: #f60; border-bottom: 0.045em solid #000; }
-  #headline .blank.sel .cell { border-bottom-color: #f60; }
+  #headline .cells { display: flex; }
+  /* cells always share the blank's width exactly (min-width: 0 lets them shrink below a space's width) */
+  #headline .cell { position: relative; flex: 1 1 0; min-width: 0; text-align: center; color: #f60; }
+  /* the line under each cell: full width when unhinted, a short dash per letter once hinted; always black */
+  #headline .cell::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 0.045em solid #000; }
+  #headline .cells.dashes .cell::after { left: 18%; right: 18%; }
+  /* only the selected, unhinted blank gets the orange underline */
+  #headline .blank.sel .cells:not(.dashes) .cell::after { border-bottom-color: #f60; }
   #headline .blank.typing .cell { color: transparent; }
   #headline input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box;
     font: inherit; color: #000; background: transparent; border: 0; outline: none; padding: 0; margin: 0;
@@ -327,7 +332,7 @@ function render() {
       : c.split("").map((ch, k) => `<span class="cell">${k < n ? esc(ch) : "\u00a0"}</span>`).join("");
     const isSel = i === sel && !finished;
     const input = isSel ? `<input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your guess">` : "";
-    return `<span class="blank${isSel ? " sel" : ""}" style="width:${blankEm(w)}em" data-i="${i}"><span class="cells">${cells}</span>${input}</span>`;
+    return `<span class="blank${isSel ? " sel" : ""}" style="width:${blankEm(w)}em" data-i="${i}"><span class="cells${hintN[i] ? " dashes" : ""}">${cells}</span>${input}</span>`;
   }).join(" ");
   $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = e => {
     e.stopPropagation();
