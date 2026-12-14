@@ -29,6 +29,8 @@
   /* game top bar: house, title and ? on one line, centered on each other */
   #game > .bar:first-child { align-items: center; min-height: max(32px, calc(48 * var(--u))); }
   #game > .bar:first-child > * { display: flex; align-items: center; line-height: 1; }
+  /* trim the text to cap height..baseline so the title and ? center optically on the house */
+  #game > .bar:first-child > .top-title, #game > .bar:first-child > .help { display: block; text-box: trim-both cap alphabetic; }
   .bar > :first-child { justify-self: start; }
   .bar > :last-child { justify-self: end; }
   .middle { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
