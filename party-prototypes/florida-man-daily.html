@@ -52,6 +52,8 @@
   #game .home { display: block; width: max(28px, calc(38 * var(--u))); }
   #game .home img { display: block; width: 100%; height: auto; }
   #game .top-title { text-align: center; white-space: nowrap; }
+  /* Title doubles as a "new headline" button for demos; it looks like the plain title. */
+  #game button.top-title { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
   #board { width: min(100%, 19em); font-size: var(--big); }
   #headline { font-size: var(--big); }
   /* Each blank is as wide as its hidden word, selected or not, so the headline never reflows.
@@ -134,7 +136,7 @@
 <div id="game" class="screen">
   <div class="bar">
     <a class="home" href="../index.html" aria-label="Home"><img src="../home-button.svg" alt=""></a>
-    <p class="top-title">Only in Florida</p>
+    <button class="top-title" type="button" id="refresh" aria-label="New headline">Only in Florida</button>
     <button class="help" type="button" id="help" aria-label="How to play">?</button>
   </div>
   <div class="middle">
@@ -548,6 +550,13 @@ $("copy").onclick = () => {
 };
 // For testing: add ?random to the address to play a random headline instead of today's.
 if (/[?&]random\b/.test(location.search)) { idx = Math.floor(Math.random() * POOL.length); label = `Random #${idx + 1} (testing)`; }
+// Clicking the title loads a different random headline with a fresh game (for showing the game in class).
+$("refresh").onclick = () => {
+  let n = idx;
+  while (POOL.length > 1 && n === idx) n = Math.floor(Math.random() * POOL.length);
+  idx = n; label = `Random #${idx + 1}`;
+  load();
+};
 load();
 </script>
 </body>
