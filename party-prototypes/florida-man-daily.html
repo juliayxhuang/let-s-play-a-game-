@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Florida Man Daily (skeleton)</title>
+</head>
+<body>
+<h1>Florida Man Daily (skeleton)</h1>
+<p>One real Florida Man headline a day, the same for everyone. Uncover the blacked-out words by guessing them.
+Stuck? Take a hint (first the letter count, then one letter at a time) or reveal the word, but fewer hints and reveals means a better score.<br>
+<small>Click a blacked-out word to select it, then guess it or ask for a hint.</small></p>
+
+<p id="dayinfo"></p>
+<h2 id="headline" style="font-family:monospace;line-height:1.6"></h2>
+
+<div id="play">
+  <p id="sel"></p>
+  <input id="guess" size="30" placeholder="guess the selected word" autofocus> <button id="go">Guess</button>
+  <button id="hint">Hint</button>
+  <button id="reveal">Reveal this word</button>
+  <p id="msg"></p>
+</div>
+<p id="stats"></p>
+
+<div id="done" hidden>
+  <h3>Solved!</h3>
+  <pre id="share"></pre>
+  <button id="copy">Copy result</button>
+</div>
+
+<p><small><a href="#" id="random">Play a random headline instead (for testing)</a></small></p>
+
+<script>
+// Headline pool: filtered from juliayxhuang/florida-man-api (api/headlines.json).
+// Kept: starts with "Florida Man", 6 to 14 words, mentions an animal/food/vehicle/store-type word,
+// not matching a blocklist of dark topics, near-duplicates removed.
+const POOL = [
+"Florida Man Arrested After Claiming To Be CIA Agent And Falling Into Stranger Pool",
+"Florida Man Vindicated As Louisiana Man Arrested for Bringing Live Alligator to Bourbon Street",
+"Florida man arrested after trying TikTok challenge inside Walmart",
+"Florida man arrested for impersonating a contractor",
+"Florida Man Arrested After Stealing Forklift And ATM for Dawn Joyride",
+"Florida man risks alligator encounter to save struggling bald eagle",
+"Florida Man Traps Alligator In Garbage Can",
+"Florida Man Dressed As Popular Clown Arrested",
+"Florida Man Contracts Rare Bacteria From Feral Pig Meat",
+"Florida man turning to iguanas for breakfast as high egg prices continue",
+"Florida Man Steals Ambulance, Finishes Beer Before Arrest",
+"Florida Man hangs out with the manatees at Crystal River",
+"Florida Man Known as The Monkey Whisperer Faces New Charges",
+"Florida man arrested for leaving dog tied to fence during Hurricane Milton",
+"Florida Man Finally Agrees to Leave Boat After Declaring Hed Stay Through Hurricane Milton",
+"Florida man wrestles alligator inside fire station",
+"Florida man goes viral using an alligator to open a beer can",
+"Florida man survives being bitten by 2 sharks in Bahamas",
+"Florida Man Chilling By The Pool Stays Calm As Bobcat Stares Him Down",
+"Florida man wrestles gator off the road",
+"Florida man, 77, recounts saving his own dog from an alligator jaws",
+"Florida man carries around shark, posts fishing journey to Instagram",
+"Florida man caught selling 40 pounds of suspected horse meat, affidavit says",
+"Florida man bitten by shark while swimming at Juno Beach",
+"Florida man busted with 5 alligators in his bathtub caught in a local pond",
+"Florida Man Facing Charges For Keeping Alligator In Home Aquarium",
+"Florida man goes on excavator rampage causing $2M damage",
+"Florida Man Unleashes Destructive Fury On Walmart Using Stolen Excavator",
+"Florida Man Arrested After He Tries To Cross The Atlantic in Giant Hamster Wheel",
+"Florida man arrested by Coast Guard after using hamster wheel",
+"Florida Man Arrested After Fourth Attempt at Hampster Wheel Voyage",
+"Florida man in seaborne human hamster wheel arrested while trying to walk to London",
+"Florida man posed as veterinarian, operated on dog, says sheriff",
+"Florida man hilarious reaction to poolside iguana sneaking up on him goes viral",
+"Florida man wont face charges for firing on pool cleaner he thought was intruder",
+"Florida Man Finds Angry Iguana In Toilet",
+"Florida Man Spotted Riding Jet Ski Motorcycle",
+"Florida Man Steals Scooter From Target, Gets Caught Assembling It Outside",
+"Florida Man Takes Sharing is Caring to New Heights with Alligator",
+"Florida man bitten by alligator after opening front door",
+"Florida Man Arrested After Cops Discover Alligator Living In Backyard Hot Tub",
+"Florida man arrested after disrespectfully consuming roommates key lime pie",
+"Florida Man Plus Donuts Plus Cops Is a Bad Combo",
+"Florida Man Has Really Bad Beer Timing",
+"Florida Man Attempts To Run Over Neighbor During Dog Poop Dispute",
+"Florida Man Goes To Real Extremes For His Chicken Wings",
+"Florida Man Broke Into Joe Crab Shack And Pooped On The Floor",
+"Florida man uses stapler in attempt to rob Publix",
+"Florida Man Only Eats Mac and Cheese For Last 17 Years",
+"Florida man publicly shaming beer can litter bugs",
+"Florida man bitten in arm by alligator while washing hands in a pond",
+"Florida man reunited with dog lost in California 7 months ago",
+"Florida man arrested after slapping horse on the butt",
+"Florida Man Busted For Slapping Horse In St Pete",
+"Florida Man Chugs Beers At Epcot Nearly Falls Out Of Skyliner",
+"Florida Man Is A Real ( Snake ) Charmer",
+"Florida man captures 28 Burmese pythons to win top prize in state annual challenge",
+"Florida Man Confronts His Fear Of Clowns By Decorating Home With Clowns",
+"Florida man overcome fear of clowns with front yard full of them for Halloween",
+"Florida man swims half a mile to save mum trapped in wheelchair from floodwaters",
+"Florida Man Takes On Ida In His Boat",
+"Florida Man Finds Snake Hitching A Ride On Windshield",
+"Florida Man Arrested After Chucking Pizza At Senior",
+"Florida Man Makes Worst Pizza Delivery Ever",
+"Florida Man Arrested After Stealing and Drinking Vodka at Walmart",
+"Florida Man + Walmart = Trouble!",
+"Florida man arrested after chase by Van Buren County deputies with beer in hand",
+"Florida Man Drives Stolen Truck To Space Force Base, Warns About Aliens",
+"Florida man tries to outrun deputies on riding lawnmower, authorities say",
+"Florida man gives $13K to strangers at Waffle House, elsewhere with touching notes",
+"Florida man leads chase with authorities on lawn mower",
+"Florida Man Tries To Escape Deputies On Lawn Mower",
+"Florida Man Arrested after Trying to Outrun Officers on Lawnmower",
+"Florida man attempted escape on riding lawnmower gets cut short",
+"Florida Man Has A Badge To Go With the Beers",
+"Florida Man Arrested For Hucking A Hot Dog At A Cop",
+"Florida Man Is On the Gator Menu",
+"Florida Man Looking For Chicken Stumbles Upon Shocking Discovery",
+"Florida Man Thanks Pregnant Dog For Life",
+"Florida Man Attempts To Flee Country On A Jet Ski",
+"Florida man bitten by alligator after mistaking reptile for dog with a long leash",
+"Florida Man Mistakes Alligator For Dog Nearly Loses Leg",
+"Florida Man Arrested At Burger King For Not Getting It His Way",
+"Florida Man Struck By Car Leaving Store Asks If Beer Is Ok, Deputies Say",
+"Florida Man Steals Car, Gets Hit By Train, Steals Forklift",
+"Florida Man fingered in Waffle House napkin theft",
+"Florida man admits illegally shipping turtles and venomous snakes",
+"Florida Man Finds Tooth of Megalodon, Biggest Shark to Ever Live, While Diving",
+"Florida Man goes from gators to snakes",
+"Florida man who caught gator in trash can removes snake from house",
+"Florida Man Parties With Captain Morgan And A Sword",
+"Florida Man should rethink his gator strategy",
+"Florida Man Uses A Trash Can To Trap Alligator In His Neighborhood",
+"Florida man uses recycling bin to catch large alligator outside his house",
+"Florida Man Plants Banana Tree in Potholes After Being Upset About Road Condition",
+"Florida Man goes bananas over pothole",
+"Florida man plants banana tree in pothole to prove point",
+"Florida Man Has Creative Way To Fill Pothole In The Street",
+"Florida man tries for days to get large iguana out of his toilet",
+"Florida man tries to throw live gator onto building roof",
+"Florida Man Steals $430 Worth Of Meats At Walmart",
+"Florida Man Buys Land To Help Save Local Gopher Tortoise Population",
+"Florida man bitten by alligator regains use of hand",
+"Florida Man Chases Man With Samurai Sword",
+"Florida Man Chases His Stolen Lamborghini... On A Scooter",
+"Florida Man Uses Scooter To Chase Guy Who Stole His Lamborghini",
+"Florida Man Recovering After Gator Chomps Down On His Head",
+"Florida man diving for shark teeth bitten on the head by alligator",
+"Florida man attempt to claim stand your ground defense against iguana fails",
+"Florida man wrestles alligator to save his dog",
+"Florida man wrestles hungry gator to save puppy",
+"Florida man has close encounter with dolphin chasing snook",
+"Florida Man Arrested After Causing Disturbance at Walmart"
+];
+
+// How many words are hidden: half the non-trivial words, rounded up, at most 5
+const MAX_HIDDEN = 5;
+const BLANK = "█████"; // same-size blank for every hidden word, so length isn't given away
+// Short words that start out visible
+const FREE = new Set("a an the to in of on at for with and after his her by from into is as it its".split(" "));
+// Words that get revealed first when you press "Reveal a word" (most guessable)
+const EASY = /gator|alligator|iguana|python|snake|shark|monkey|pig|chicken|horse|walmart|waffle|publix|taco|pizza|burger|beer|lawn|mower|lawnmower|scooter|wheel|hamster|toilet|pool|boat|clown|banana|cheese|donut|dog|cat|excavator|forklift|jet|ski|sword|pothole|trash|can|bathtub|turtle|dolphin|manatee/i;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clean = w => w.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// Day number in the player's local time, so everyone gets the same headline on the same date
+const today = new Date();
+const dayNum = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+let idx = dayNum % POOL.length, label = `Daily #${idx + 1} · ${today.toDateString()}`;
+
+let words, how, hintN, sel, reveals, hints, wrong, finished;
+
+function load() {
+  words = POOL[idx].split(/\s+/);
+  how = words.map((w, i) => (i < 2 && /^(florida|man,?)$/i.test(w)) || FREE.has(clean(w)) || !clean(w) ? "free" : null);
+  hintN = words.map(() => 0);
+  reveals = 0; hints = 0; wrong = 0; finished = false;
+  // show the most guessable words until only the hidden quota is left
+  const content = how.filter(h => !h).length;
+  const toHide = Math.min(MAX_HIDDEN, Math.ceil(content / 2));
+  for (let n = content - toHide; n > 0; n--) how[easiest()] = "start";
+  sel = firstHidden();
+  $("dayinfo").textContent = label;
+  $("done").hidden = true; $("play").hidden = false; $("msg").textContent = "";
+  render();
+}
+
+const firstHidden = () => { const i = how.findIndex(h => !h); return i < 0 ? null : i; };
+function easiest() {
+  const hidden = words.map((w, i) => i).filter(i => !how[i]);
+  // most guessable first: "easy" words, then longer words
+  hidden.sort((a, b) => (EASY.test(words[b]) - EASY.test(words[a])) || (clean(words[b]).length - clean(words[a]).length));
+  return hidden[0];
+}
+
+function render() {
+  $("headline").innerHTML = words.map((w, i) => {
+    if (how[i]) return esc(w);
+    // hint 1 = letter count (one block per letter); hint 2+ = letters one at a time
+    const c = clean(w), shown = !hintN[i] ? BLANK : c.slice(0, hintN[i] - 1) + "_".repeat(c.length - hintN[i] + 1);
+    const style = i === sel ? "outline:3px solid; cursor:pointer" : "cursor:pointer";
+    return `<span data-i="${i}" style="${style}">${shown}</span>`;
+  }).join(" ");
+  $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = () => { sel = +s.dataset.i; $("msg").textContent = ""; render(); $("guess").focus(); });
+  const left = how.filter(h => !h).length;
+  $("sel").textContent = sel === null ? "" : `Selected: word ${sel + 1} of ${words.length}`;
+  $("stats").textContent = `Hidden words left: ${left} · Hints: ${hints} · Reveals: ${reveals} · Wrong guesses: ${wrong}`;
+  if (!left && !finished) finish();
+}
+
+function guess() {
+  if (finished || sel === null) return;
+  const t = clean($("guess").value);
+  $("guess").value = "";
+  if (!t) return;
+  if (t === clean(words[sel])) {
+    how[sel] = hintN[sel] ? "hinted" : "guessed";
+    $("msg").textContent = `Yes: ${words[sel]}`;
+    sel = firstHidden();
+  } else {
+    wrong++;
+    $("msg").textContent = `"${t}" isn't that word.`;
+  }
+  render();
+}
+
+function hint() {
+  if (finished || sel === null) return;
+  hintN[sel]++; hints++;
+  if (hintN[sel] - 1 >= clean(words[sel]).length) { how[sel] = "revealed"; sel = firstHidden(); }
+  render();
+}
+
+function revealOne() {
+  if (finished || sel === null) return;
+  how[sel] = "revealed"; reveals++;
+  $("msg").textContent = `Revealed: ${words[sel]}`;
+  sel = firstHidden();
+  render();
+}
+
+function finish() {
+  finished = true;
+  $("play").hidden = true; $("done").hidden = false;
+  const grid = how.filter(h => h !== "free" && h !== "start").map(h => ({guessed: "🟩", hinted: "🟨"}[h] || "⬛")).join("");
+  $("share").textContent = `Florida Man Daily #${idx + 1}\n${grid}\nHints: ${hints} · Reveals: ${reveals} · Wrong guesses: ${wrong}`;
+}
+
+$("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
+$("go").onclick = guess;
+$("reveal").onclick = revealOne;
+$("hint").onclick = hint;
+$("copy").onclick = () => navigator.clipboard.writeText($("share").textContent)
+  .then(() => $("copy").textContent = "Copied!").catch(() => $("copy").textContent = "Copy failed. Select the text above.");
+$("random").onclick = e => { e.preventDefault(); idx = Math.floor(Math.random() * POOL.length); label = `Random #${idx + 1} (testing)`; load(); };
+load();
+</script>
+</body>
+</html>

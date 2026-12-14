@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Don't Say It (rooms skeleton)</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<h1>Don't Say It (rooms skeleton)</h1>
+<p>This page only sets up the game. Everyone joins a room on their own device and adds words. The host deals, and each screen shows everyone's word except your own. Then you play out loud: chat normally, don't say your own word, and try to trick others into saying theirs.</p>
+
+<div id="start">
+  <p>Your name: <input id="name" size="20" autocomplete="off"></p>
+  <p><button id="create">Create room</button></p>
+  <p>or join: <input id="code" size="6" autocomplete="off" placeholder="CODE"> <button id="join">Join room</button></p>
+</div>
+
+<div id="room" hidden>
+  <p>Room <b id="roomCode"></b> · link to share: <span id="roomLink"></span></p>
+  <p id="status"></p>
+
+  <div id="lobby">
+    <h3>Players</h3>
+    <ul id="players"></ul>
+    <p>Add your words (comma separated, hidden from others): <input id="words" size="30" autocomplete="off"> <button id="addWords">Submit</button></p>
+    <p id="pool"></p>
+    <p id="hostLobby" hidden><button id="deal">Deal words</button></p>
+  </div>
+
+  <div id="game" hidden>
+    <h3>Words</h3>
+    <ul id="view"></ul>
+    <p id="hostGame" hidden><button id="reveal">Reveal all words</button> <button id="redeal">Deal again (same pool)</button> <button id="toLobby">Back to lobby</button></p>
+  </div>
+</div>
+
+<script>
+const PREFIX = "dontsayit-";
+const PEER_OPTS = window.PEER_OPTS || {}; // default: PeerJS free public server
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const newCode = () => Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
+
+let peer, isHost = false, myId = null, hostConn = null, roomCode = "";
+
+// ---------- Host state (only used on the host's device) ----------
+// players: {id, name, wrote: [], word, conn}
+let H = { players: [], phase: "lobby", revealed: false };
+
+function peerMissing() {
+  if (window.Peer) return false;
+  $("start").insertAdjacentHTML("beforeend", "<p><b>Couldn't load the connection library (PeerJS). This page may be blocking outside scripts. Try opening the file in Chrome or Safari.</b></p>");
+  return true;
+}
+
+// If the connection server never answers, say so instead of hanging.
+function watchOpen(p, what) {
+  setTimeout(() => { if (p.open === false && !p.destroyed) setStatus("Couldn't reach the connection server to " + what + ". This page or network may be blocking it. Try a normal browser tab on regular wifi."); }, 8000);
+}
+
+function hostStart(name) {
+  isHost = true;
+  roomCode = newCode();
+  peer = new Peer(PREFIX + roomCode, PEER_OPTS);
+  watchOpen(peer, "create a room");
+  peer.on("open", id => {
+    myId = id;
+    H.players = [{ id, name, wrote: [], word: "", conn: null }];
+    enterRoom();
+    hostBroadcast();
+  });
+  peer.on("error", e => {
+    if (e.type === "unavailable-id") { peer.destroy(); return hostStart(name); }
+    setStatus("Connection error: " + e.type);
+  });
+  peer.on("connection", conn => {
+    conn.on("data", msg => hostHandle(conn, msg));
+    conn.on("close", () => { H.players = H.players.filter(p => p.conn !== conn); hostBroadcast(); });
+  });
+}
+
+function hostHandle(conn, msg) {
+  if (msg.t === "join") {
+    if (H.phase !== "lobby") { conn.send({ t: "error", text: "Game already dealt. Ask the host to go back to the lobby." }); return; }
+    H.players.push({ id: conn.peer, name: msg.name, wrote: [], word: "", conn });
+  } else if (msg.t === "words") {
+    const p = H.players.find(p => p.conn === conn);
+    if (p) p.wrote = msg.words;
+  }
+  hostBroadcast();
+}
+
+function hostSetWords(words) { H.players[0].wrote = words; hostBroadcast(); }
+
+// Deal one distinct word per player, avoiding a player's own words when possible.
+function hostDeal() {
+  const unique = [...new Set(H.players.flatMap(p => p.wrote))];
+  if (H.players.length < 2) return alert("Need at least 2 players.");
+  if (unique.length < H.players.length) return alert("Need at least " + H.players.length + " different words in the pool.");
+  let best = null;
+  for (let t = 0; t < 200; t++) {
+    const w = shuffle(unique);
+    const bad = H.players.filter((p, i) => p.wrote.includes(w[i])).length;
+    if (!best || bad < best.bad) best = { w, bad };
+    if (bad === 0) break;
+  }
+  H.players.forEach((p, i) => p.word = best.w[i]);
+  H.phase = "game"; H.revealed = false;
+  hostBroadcast();
+}
+
+// Each player gets their own view: other players' words, never their own (until reveal).
+function viewFor(me) {
+  return {
+    t: "state", phase: H.phase, revealed: H.revealed,
+    poolSize: H.players.reduce((n, p) => n + p.wrote.length, 0),
+    players: H.players.map(p => ({
+      name: p.name, isMe: p === me, submitted: p.wrote.length > 0,
+      word: H.phase === "game" && (p !== me || H.revealed) ? p.word : null
+    }))
+  };
+}
+
+function hostBroadcast() {
+  H.players.forEach(p => p.conn ? p.conn.send(viewFor(p)) : render(viewFor(p)));
+}
+
+// ---------- Player (non-host) ----------
+function joinRoom(name, code) {
+  roomCode = code;
+  peer = new Peer(PEER_OPTS);
+  watchOpen(peer, "join");
+  peer.on("open", id => {
+    myId = id;
+    hostConn = peer.connect(PREFIX + code, { reliable: true });
+    const timer = setTimeout(() => { if (!hostConn.open) setStatus("Couldn't reach room " + code + ". Check the code, and that the host's tab is open."); }, 8000);
+    hostConn.on("open", () => { clearTimeout(timer); hostConn.send({ t: "join", name }); enterRoom(); });
+    hostConn.on("data", msg => {
+      if (msg.t === "state") render(msg);
+      if (msg.t === "error") setStatus(msg.text);
+    });
+    hostConn.on("close", () => setStatus("Disconnected from the host."));
+  });
+  peer.on("error", e => setStatus(e.type === "peer-unavailable" ? "No room with code " + code + "." : "Connection error: " + e.type));
+}
+
+// ---------- UI ----------
+function setStatus(t) { $("status").textContent = t; }
+
+function enterRoom() {
+  $("start").hidden = true; $("room").hidden = false;
+  $("roomCode").textContent = roomCode;
+  const link = location.href.split("?")[0] + "?room=" + roomCode;
+  $("roomLink").innerHTML = '<a href="' + esc(link) + '">' + esc(link) + "</a>";
+  $("hostLobby").hidden = !isHost; $("hostGame").hidden = !isHost;
+  setStatus(isHost ? "You're the host. Keep this tab open: the room lives here." : "Joined.");
+}
+
+function render(s) {
+  $("lobby").hidden = s.phase !== "lobby";
+  $("game").hidden = s.phase !== "game";
+  $("players").innerHTML = s.players.map(p => "<li>" + esc(p.name) + (p.isMe ? " (you)" : "") + (p.submitted ? " ✓ words in" : " … adding words") + "</li>").join("");
+  $("pool").textContent = s.poolSize + " words in the pool.";
+  $("view").innerHTML = s.players.map(p => "<li>" + esc(p.name) + ": " +
+    (p.word === null ? "<i>??? (your word)</i>" : "<b>" + esc(p.word) + "</b>" + (p.isMe ? " (yours)" : "")) + "</li>").join("");
+}
+
+const myName = () => $("name").value.trim();
+$("create").onclick = () => {
+  if (peerMissing()) return;
+  if (!myName()) return alert("Enter your name.");
+  $("start").hidden = true; $("room").hidden = false; setStatus("Creating room...");
+  hostStart(myName());
+};
+$("join").onclick = () => {
+  const code = $("code").value.trim().toUpperCase();
+  if (peerMissing()) return;
+  if (!myName() || !code) return alert("Enter your name and a room code.");
+  joinRoom(myName(), code);
+  $("start").hidden = true; $("room").hidden = false; $("roomCode").textContent = code; setStatus("Connecting...");
+};
+$("addWords").onclick = () => {
+  const words = $("words").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+  if (!words.length) return alert("Add at least one word.");
+  $("words").value = "";
+  if (isHost) hostSetWords(words); else hostConn.send({ t: "words", words });
+};
+$("deal").onclick = hostDeal;
+$("redeal").onclick = hostDeal;
+$("reveal").onclick = () => { H.revealed = true; hostBroadcast(); };
+$("toLobby").onclick = () => { H.phase = "lobby"; H.revealed = false; hostBroadcast(); };
+
+const qRoom = new URLSearchParams(location.search).get("room");
+if (qRoom) $("code").value = qRoom.toUpperCase();
+</script>
+</body>
+</html>
