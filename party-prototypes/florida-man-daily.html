@@ -3,73 +3,88 @@
 <head>
 <meta charset="utf-8">
 <title>Only in Florida</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-  /* Entry and how-to-play screens, from the Figma frames (1512 x 982). */
-  .intro { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow: hidden; cursor: pointer; }
-  .intro[hidden] { display: none; }
-  .intro .stage, #game .stage { position: absolute; width: 1512px; height: 982px; left: 50%; top: 50%;
-    margin-left: -756px; margin-top: -491px; transform-origin: center center; color: #000; line-height: normal; font-style: normal; font-weight: 400;
-    font-family: "Hoefler Text", Georgia, serif; font-size: 36px; }
-  .intro .title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center;
-    white-space: nowrap; transform: translateX(-50%); }
+  /* Sizes follow the Figma frames (1512 x 982) and shrink with the window.
+     --u is one Figma pixel at the current window size; text never shrinks below a readable floor. */
+  :root {
+    --u: min(1px, calc(100vw / 1512), calc(100vh / 982));
+    --big: max(28px, calc(72 * var(--u)));
+    --small: max(16px, calc(36 * var(--u)));
+    --pad: max(14px, calc(36 * var(--u)));
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: "Hoefler Text", Georgia, serif; font-size: var(--small); line-height: normal; color: #000; background: #fff; }
+  button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  p, h1, ul { margin: 0; }
+  h1 { font-weight: 400; font-size: var(--big); }
+
+  /* Every screen: a top bar, the middle, and a bottom bar, always inside the window */
+  .screen { position: fixed; inset: 0; height: 100vh; height: 100dvh; box-sizing: border-box; background: #fff;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: var(--pad);
+    padding-top: max(var(--pad), env(safe-area-inset-top)); padding-bottom: max(var(--pad), env(safe-area-inset-bottom)); }
+  .screen[hidden] { display: none; }
+  .intro { z-index: 1000; cursor: pointer; }
+  .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
+  .bar > :first-child { justify-self: start; }
+  .bar > :last-child { justify-self: end; }
+  .middle { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    min-height: 0; overflow-y: auto; }
 
   /* Entry (Figma: florida man_enter) */
-  #enter .gator { position: absolute; left: 677.5px; top: 294.5px; width: 156px; height: 84.3px; transform: translateX(0); display: block; }
-  #enter .title { left: 756px; top: 414px; }
-  #enter .tagline { position: absolute; margin: 0; left: 590px; top: 522px; width: 332px; height: 108px; text-align: center; }
-  #enter .date { position: absolute; margin: 0; left: 755px; top: 36px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
-  #enter .play { position: absolute; left: 757.5px; top: 874px; transform: translateX(-50%); font-size: 72px; padding: 0; border: 0;
-    background: none; font-family: inherit; line-height: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+  #enter .date { grid-column: 2; text-align: center; }
+  #enter .gator { display: block; width: max(90px, calc(156 * var(--u))); height: auto; margin-bottom: calc(36 * var(--u)); }
+  #enter .tagline { width: min(100%, 9.3em); margin-top: calc(36 * var(--u)); }
+  #enter .play { justify-self: center; font-size: var(--big); }
 
   /* How to play (Figma: florida man_how to play). Click anywhere to close. */
-  #howto .title { left: 755.5px; top: 225px; }
-  #howto ul { position: absolute; left: 295px; top: 378px; width: 922px; height: 372px; margin: 0; padding: 0; list-style: disc; }
-  #howto li { margin: 0 0 12px 54px; }
+  #howto .close { grid-column: 3; }
+  #howto ul { box-sizing: border-box; width: min(100%, 25.6em); margin-top: calc(80 * var(--u)); padding: 0 0 0 1.5em; text-align: left; }
+  #howto li { margin-bottom: 12px; }
   #howto li:last-child { margin-bottom: 0; }
-  #howto .close { position: absolute; left: 1448px; top: 36px; padding: 0; border: 0; background: none;
-    font: inherit; color: inherit; cursor: pointer; }
 
   /* Game screen (Figma: florida man_blank, plus the guesses-open and selected-blank frames) */
-  #game { position: fixed; inset: 0; background: #fff; overflow: hidden; }
-  #game button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-  #game .home { position: absolute; left: 36px; top: 36px; width: 37.8px; height: 45px; display: block; }
-  #game .home img { position: absolute; left: -1.6px; top: -1.5px; width: 41px; height: 48px; display: block; }
-  #game .top-title { position: absolute; margin: 0; left: 755.5px; top: 39px; transform: translateX(-50%); white-space: nowrap; }
-  #game .help { position: absolute; left: 1463px; top: 36px; }
-  #board { position: absolute; left: 72px; top: 367px; width: 1367px; text-align: center; }
-  #headline { margin: 0; font-weight: 400; font-size: 72px; line-height: normal; }
+  #game .home { display: block; width: max(28px, calc(38 * var(--u))); }
+  #game .home img { display: block; width: 100%; height: auto; }
+  #game .top-title { text-align: center; white-space: nowrap; }
+  #board { width: min(100%, 19em); font-size: var(--big); }
+  #headline { font-size: var(--big); }
   #headline .blank { cursor: pointer; white-space: nowrap; }
   #headline input { font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; margin: 0;
-    text-align: center; caret-color: #000; }
-  #msg { margin: 12px 0 0; min-height: 41px; }
-  #game .hint { position: absolute; left: 1402px; top: 874px; transform: translateX(-50%); font-size: 72px; white-space: nowrap; }
-  #game .guesses { position: absolute; left: 159px; top: 874px; transform: translateX(-50%); font-size: 72px; white-space: nowrap; }
-  #guessList { position: absolute; left: 75px; bottom: 19px; transform: translateX(-50%); margin: 0; padding: 0;
-    list-style: none; text-align: center; white-space: nowrap; cursor: pointer; }
+    text-align: center; caret-color: #000; max-width: 100%; }
+  #msg { font-size: var(--small); margin-top: 12px; min-height: 1.15em; }
+  #msg[hidden] { display: none; }
+  #play { display: flex; justify-content: space-between; align-items: flex-end; }
+  #play[hidden] { display: none; }
+  #play .big { font-size: var(--big); white-space: nowrap; }
+  #guessList { padding: 0; list-style: none; text-align: center; white-space: nowrap; cursor: pointer;
+    max-height: 40vh; overflow-y: auto; }
+
   /* Results (Figma: florida man results) */
-  #article { display: block; color: inherit; text-decoration: none; }
+  #article { display: block; color: inherit; text-decoration: none; font-size: var(--small); }
   #article[hidden] { display: none; }
-  #done[hidden] { display: none; }
-  #icons { position: absolute; left: 756px; top: 673px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; }
-  #icons img { display: block; }
-  #done .share { position: absolute; left: 757.5px; top: 757px; transform: translateX(-50%); white-space: nowrap; }
-  #stats { position: absolute; margin: 0; left: 756px; top: 900px; transform: translateX(-50%); white-space: nowrap; }
-  #measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; font-size: 72px; }
+  #results { display: flex; flex-direction: column; align-items: center; gap: calc(36 * var(--u)); margin-top: calc(110 * var(--u)); font-size: var(--small); }
+  #results[hidden] { display: none; }
+  #icons { display: flex; align-items: center; gap: 14px; }
+  #icons img { display: block; height: max(30px, calc(44 * var(--u))); width: auto; }
+  #stats { text-align: center; }
+  #stats[hidden] { display: none; }
+  #measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; font-size: var(--big); }
 </style>
 </head>
 <body>
-<div id="enter" class="intro">
-  <div class="stage">
-    <p class="date"><span id="enterDate"></span><br>No. <span id="enterNo"></span></p>
+<div id="enter" class="screen intro">
+  <div class="bar"><span></span><p class="date"><span id="enterDate"></span><br>No. <span id="enterNo"></span></p><span></span></div>
+  <div class="middle">
     <img class="gator" src="../florida-man.svg" alt="">
     <h1 class="title">Only in Florida</h1>
     <p class="tagline">One real headline. Uncover the words by guessing them.</p>
-    <button class="play" type="button">Play</button>
   </div>
+  <div class="bar"><span></span><button class="play" type="button">Play</button><span></span></div>
 </div>
-<div id="howto" class="intro" role="dialog" aria-label="How to play" hidden>
-  <div class="stage">
-    <button class="close" type="button" aria-label="Close">X</button>
+<div id="howto" class="screen intro" role="dialog" aria-label="How to play" hidden>
+  <div class="bar"><span></span><span></span><button class="close" type="button" aria-label="Close">X</button></div>
+  <div class="middle">
     <h1 class="title">How to play</h1>
     <ul>
       <li>One headline a day, the same for everyone.</li>
@@ -79,24 +94,17 @@
       <li>Fewer hints means a better score. Share your result grid with friends when you're done.</li>
     </ul>
   </div>
+  <div></div>
 </div>
 <script>
 (function () {
   var enter = document.getElementById('enter'), howto = document.getElementById('howto');
-  // Fit the whole 1512 x 982 frame in the window, so nothing scrolls.
-  function fit() {
-    var t = 'scale(' + Math.min(1, window.innerWidth / 1512, window.innerHeight / 982) + ')';
-    document.querySelectorAll('.stage').forEach(function (s) { s.style.transform = t; });
-  }
-  window.addEventListener('resize', fit); fit();
   // Date and puzzle number. No. 1 is December 14, 2026, the day the game launched.
   var now = new Date();
   var day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
   document.getElementById('enterDate').textContent =
     now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   document.getElementById('enterNo').textContent = day - Date.UTC(2026, 11, 14) / 86400000 + 1;
-  // Nothing on these screens scrolls.
-  document.documentElement.style.overflow = 'hidden';
   // Click anywhere to move on: entry, then how to play, then the game.
   enter.onclick = function () { enter.hidden = true; howto.hidden = false; };
   howto.onclick = function () {
@@ -105,27 +113,30 @@
   };
 })();
 </script>
-<div id="game">
-  <div class="stage">
+<div id="game" class="screen">
+  <div class="bar">
     <a class="home" href="../index.html" aria-label="Home"><img src="../home-button.svg" alt=""></a>
     <p class="top-title">Only in Florida</p>
     <button class="help" type="button" id="help" aria-label="How to play">?</button>
+  </div>
+  <div class="middle">
     <div id="board">
       <p id="headline"></p>
       <p id="msg"></p>
       <a id="article" target="_blank" rel="noopener" hidden>link to article</a>
-    </div>
-    <div id="play">
-      <button class="guesses" type="button" id="guessesBtn">Guesses</button>
-      <ul id="guessList" hidden></ul>
-      <button class="hint" type="button" id="hint">Hint</button>
-    </div>
-    <div id="done" hidden>
-      <div id="icons"></div>
-      <button class="share" id="copy" type="button">Share</button>
-      <p id="stats"></p>
+      <div id="results" hidden>
+        <div id="icons"></div>
+        <button class="share" id="copy" type="button">Share</button>
+      </div>
     </div>
     <span id="measure" aria-hidden="true"></span>
+  </div>
+  <div>
+    <div id="play">
+      <div><button class="big" type="button" id="guessesBtn">Guesses</button><ul id="guessList" hidden></ul></div>
+      <button class="big" type="button" id="hint">Hint</button>
+    </div>
+    <p id="stats" hidden></p>
   </div>
 </div>
 
@@ -283,7 +294,7 @@ function load() {
   const toHide = Math.min(MAX_HIDDEN, Math.ceil(content / 2));
   for (let n = content - toHide; n > 0; n--) how[easiest()] = "start";
   sel = firstHidden();
-  $("done").hidden = true; $("play").hidden = false; $("msg").textContent = ""; $("msg").hidden = false; $("article").hidden = true;
+  $("results").hidden = true; $("stats").hidden = true; $("play").hidden = false; $("msg").textContent = ""; $("msg").hidden = false; $("article").hidden = true;
   showGuesses(false);
   render();
 }
@@ -310,6 +321,7 @@ function render() {
   if (input) {
     input.value = typed;
     const size = () => { input.style.width = Math.max(width(input.dataset.shown), width(input.value)) + "px"; };
+    input._size = size;
     input.oninput = () => { typed = input.value; size(); };
     input.onkeydown = e => { if (e.key === "Enter") guess(); };
     size();
@@ -322,8 +334,7 @@ function render() {
 }
 
 // width of text in the headline font, for sizing the typing box
-function width(text) { const m = $("measure"); m.textContent = text || ""; return Math.ceil(m.getBoundingClientRect().width / scaleNow()) + 4; }
-function scaleNow() { const t = $("measure").closest(".stage").style.transform.match(/scale\(([\d.]+)\)/); return t ? +t[1] : 1; }
+function width(text) { const m = $("measure"); m.textContent = text || ""; return Math.ceil(m.getBoundingClientRect().width) + 4; }
 
 function showGuesses(open) {
   $("guessesBtn").hidden = open; $("guessList").hidden = !open;
@@ -367,7 +378,7 @@ let shareText = "";
 
 function finish() {
   finished = true;
-  $("play").hidden = true; $("done").hidden = false; $("msg").hidden = true;
+  $("play").hidden = true; $("results").hidden = false; $("stats").hidden = false; $("msg").hidden = true;
   render(); // redraw the headline in full
   // The pool has no article links, so this searches the news for the headline.
   $("article").href = "https://www.google.com/search?tbm=nws&q=" + encodeURIComponent(POOL[idx]);
@@ -380,6 +391,8 @@ function finish() {
 }
 
 $("hint").onclick = hint;
+// keep the typing box sized to the text when the window changes size
+window.addEventListener("resize", () => { const g = $("guess"); if (g && g._size) g._size(); });
 $("guessesBtn").onclick = () => showGuesses(true);
 $("guessList").onclick = () => showGuesses(false);
 $("help").onclick = () => { document.getElementById("howto").hidden = false; };

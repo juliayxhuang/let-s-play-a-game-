@@ -23,33 +23,32 @@
     font-family: "ABC Stefan Bubble";
     src: local("ABC Stefan Trial Bubble"), local("ABCStefanTrial-Bubble"), local("ABC Stefan Bubble");
   }
-  #howto { position: fixed; inset: 0; z-index: 1000; background: #fff; cursor: pointer; overflow-x: hidden; overflow-y: auto; }
+  /* Sizes follow the Figma frame (1512 x 982) and shrink with the window; text never goes below a readable floor. */
+  #howto { --u: min(1px, calc(100vw / 1512), calc(100vh / 982));
+    position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; box-sizing: border-box; background: #fff; cursor: pointer;
+    display: grid; grid-template-rows: auto minmax(0, 1fr); padding: max(14px, calc(36 * var(--u)));
+    color: #000; line-height: normal; font-family: "ABC Areal Mono", ui-monospace, Menlo, monospace; font-weight: 400;
+    font-size: max(16px, calc(36 * var(--u))); }
   #howto[hidden] { display: none; }
-  #howto .stage { position: relative; width: 1512px; height: 982px; left: 50%; margin-left: -756px;
-    transform-origin: top center; color: #000; line-height: normal; font-style: normal;
-    font-family: "ABC Areal Mono", ui-monospace, Menlo, monospace; font-weight: 400; font-size: 36px; }
-  #howto .howto-title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center; white-space: nowrap; }
-  #howto .howto-body { position: absolute; margin: 0; font-size: 36px; }
-  #howto .howto-close { position: absolute; left: 1366px; top: 36px; padding: 0; border: 0; background: none;
-    font: inherit; color: inherit; cursor: pointer; }
-  #howto .howto-title { left: 50%; top: 256px; transform: translateX(-50%);
+  #howto .howto-close { justify-self: end; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  #howto .middle { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; overflow-y: auto;
+    padding-bottom: calc(80 * var(--u)); }
+  #howto .howto-title { margin: 0 0 calc(30 * var(--u)); font-weight: 400; font-size: max(26px, calc(72 * var(--u))); text-align: center;
     font-family: "ABC Stefan Bubble", "ABC Areal Mono", ui-monospace, monospace; }
-  #howto .howto-body { left: 295px; top: 408px; width: 943px; height: 311px; }
+  #howto .howto-body { margin: 0; width: min(100%, 26.2em); height: auto; }
 </style>
 </head>
 <body>
 <div id="howto" role="dialog" aria-label="How to play">
-  <div class="stage">
-    <button class="howto-close" type="button">Close</button>
+  <button class="howto-close" type="button">Close</button>
+  <div class="middle">
     <h1 class="howto-title">welcome to doodle duel</h1>
     <p class="howto-body">Everyone joins a room on their own device. Each round, one player draws a secret word while everyone else types guesses, and an AI guesses too. If a friend gets it first, you guys score! If the AI gets it first, or nobody gets it before time runs out, the AI scores. No spelling!</p>
   </div>
 </div>
 <script>
 (function () {
-  var box = document.getElementById('howto'), stage = box.querySelector('.stage');
-  function fit() { stage.style.transform = 'scale(' + Math.min(1, window.innerWidth / 1512) + ')'; }
-  window.addEventListener('resize', fit); fit();
+  var box = document.getElementById('howto');
   box.onclick = function () { box.hidden = true; }; // click anywhere (Close included) to dismiss
 })();
 </script>

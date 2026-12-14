@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>hey, let’s play a game!</title>
 <style>
   @font-face {
@@ -12,76 +12,61 @@
     font-style: normal;
     font-display: block;
   }
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #fff;
+  /* Sizes follow the Figma frame (1512 x 982) and shrink with the window.
+     --u is one Figma pixel at the current window size; text and drawings never shrink below a usable floor. */
+  :root {
+    --u: min(1px, calc(100vw / 1512), calc(100vh / 982));
+    --text: max(20px, calc(36 * var(--u)));
+    --pad: max(16px, calc(39 * var(--u)));
   }
+  html, body { margin: 0; background: #fff; }
   body {
-    overflow-x: hidden;
-  }
-  /* The Figma frame is 1512 x 982. The stage keeps those exact coordinates
-     and is scaled down to fit narrower windows. */
-  .stage {
-    position: relative;
-    width: 1512px;
-    height: 982px;
-    left: 50%;
-    margin-left: -756px;
-    transform-origin: top center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: var(--pad);
     font-family: "ABC Areal Mono", ui-monospace, "SF Mono", Menlo, monospace;
     font-weight: 400;
-    font-size: 36px;
+    font-size: var(--text);
     line-height: normal;
     color: #000;
   }
-  .title {
-    position: absolute;
-    left: 503px;
-    top: 39px;
-    width: 506px;
-    margin: 0;
-    font: inherit;
-    text-align: center;
-    white-space: nowrap;
+  .title { margin: 0; font: inherit; text-align: center; }
+  .games {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    align-content: center;
+    /* the title takes the top; nudge the row up so it sits at the frame's middle */
+    margin-top: calc(-78 * var(--u));
   }
   .game {
-    position: absolute;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(26 * var(--u));
     color: inherit;
     text-decoration: none;
   }
-  .game img {
-    position: absolute;
-    display: block;
+  .game img { display: block; width: auto; }
+  .game .label { white-space: nowrap; }
+  .dont-say-it img { height: max(110px, calc(184 * var(--u))); }
+  .florida img { height: max(95px, calc(159 * var(--u))); }
+  .doodle img { height: max(126px, calc(210 * var(--u))); }
+
+  /* Phones and narrow windows: stack the games */
+  @media (max-width: 760px) {
+    .games { grid-template-columns: 1fr; align-items: center; row-gap: 40px; margin-top: 24px; }
+    .game { gap: 12px; }
   }
-  .game .label {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 39px;
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  /* don't say it: group 93,374 264x247 */
-  .dont-say-it { left: 93px; top: 374px; width: 264px; height: 247px; }
-  .dont-say-it img { left: 56.5px; top: -1px; width: 150px; height: 184px; }
-
-  /* only in florida: group 590,387 330x234 */
-  .florida { left: 590px; top: 387px; width: 330px; height: 234px; }
-  .florida img { left: 17.3px; top: -1.3px; width: 294px; height: 159px; }
-
-  /* doodle duel: group 1153,361 242x260 */
-  .doodle { left: 1153px; top: 361px; width: 242px; height: 260px; }
-  .doodle img { left: 1px; top: 0; width: 240px; height: 210px; }
 </style>
 </head>
 <body>
-  <div class="stage" id="stage">
-    <h1 class="title">hey, let’s play a game!</h1>
+  <h1 class="title">hey, let’s play a game!</h1>
 
+  <div class="games">
     <a class="game dont-say-it" href="party-prototypes/dont-say-it.html">
       <img src="don%27t-say-it.svg" alt="">
       <span class="label">don’t say it</span>
@@ -97,19 +82,5 @@
       <span class="label">doodle duel</span>
     </a>
   </div>
-
-<script>
-  // Scale the 1512px-wide design down on smaller windows; never scale up.
-  (function () {
-    var stage = document.getElementById('stage');
-    function fit() {
-      var s = Math.min(1, window.innerWidth / 1512);
-      stage.style.transform = 'scale(' + s + ')';
-      document.body.style.height = (982 * s) + 'px';
-    }
-    window.addEventListener('resize', fit);
-    fit();
-  })();
-</script>
 </body>
 </html>
