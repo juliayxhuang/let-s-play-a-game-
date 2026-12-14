@@ -52,7 +52,8 @@
   #game .top-title { text-align: center; white-space: nowrap; }
   #board { width: min(100%, 19em); font-size: var(--big); }
   #headline { font-size: var(--big); }
-  #headline .blank { cursor: pointer; white-space: nowrap; }
+  /* every blank keeps one fixed width, selected or not, so the headline never reflows */
+  #headline .blank { cursor: pointer; white-space: nowrap; display: inline-block; text-align: center; box-sizing: border-box; vertical-align: baseline; }
   #headline input { font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; margin: 0;
     text-align: center; caret-color: #000; max-width: 100%; }
   #msg { font-size: var(--small); margin-top: 12px; min-height: 1.15em; }
@@ -316,18 +317,16 @@ function render() {
     // unhinted: same-size blank; hint 1 = one underscore per letter; later hints fill in letters
     const c = clean(w), n = lettersShown(i);
     const shown = !hintN[i] ? BLANK : (c.slice(0, n) + "_".repeat(c.length - n)).split("").join("\u2009");
-    if (i === sel && !finished) return `<input id="guess" class="blank" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your guess" placeholder="${hintN[i] ? shown : ""}" data-shown="${esc(shown)}">`;
-    return `<span class="blank" data-i="${i}">${shown}</span>`;
+    const bw = `width:${Math.max(blankEm(BLANK), blankEm(shown))}em`;
+    if (i === sel && !finished) return `<input id="guess" class="blank" style="${bw}" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your guess" placeholder="${hintN[i] ? shown : ""}">`;
+    return `<span class="blank" style="${bw}" data-i="${i}">${shown}</span>`;
   }).join(" ");
   $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = e => { e.stopPropagation(); sel = +s.dataset.i; typed = ""; render(); });
   const input = $("guess");
   if (input) {
     input.value = typed;
-    const size = () => { input.style.width = Math.max(width(input.dataset.shown), width(input.value)) + "px"; };
-    input._size = size;
-    input.oninput = () => { typed = input.value; size(); };
+    input.oninput = () => { typed = input.value; };
     input.onkeydown = e => { if (e.key === "Enter") guess(); };
-    size();
     if (document.getElementById("howto").hidden && document.getElementById("enter").hidden) input.focus();
   }
   // the clue for the selected word, once its second hint is taken
@@ -337,7 +336,12 @@ function render() {
 }
 
 // width of text in the headline font, for sizing the typing box
-function width(text) { const m = $("measure"); m.textContent = text || ""; return Math.ceil(m.getBoundingClientRect().width) + 4; }
+// width of a blank's text in em of the headline font, so it holds at any window size
+function blankEm(text) {
+  const m = $("measure"); m.textContent = text || "";
+  const px = m.getBoundingClientRect().width, fs = parseFloat(getComputedStyle(m).fontSize) || 1;
+  return (px / fs + 0.1).toFixed(3);
+}
 
 function showGuesses(open) {
   $("guessesBtn").hidden = open; $("guessList").hidden = !open;
@@ -394,8 +398,7 @@ function finish() {
 }
 
 $("hint").onclick = hint;
-// keep the typing box sized to the text when the window changes size
-window.addEventListener("resize", () => { const g = $("guess"); if (g && g._size) g._size(); });
+
 $("guessesBtn").onclick = () => showGuesses(true);
 $("guessList").onclick = () => showGuesses(false);
 $("help").onclick = () => { document.getElementById("howto").hidden = false; };
