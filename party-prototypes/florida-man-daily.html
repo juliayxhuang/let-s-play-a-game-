@@ -14,7 +14,7 @@
     font-family: "ABC Stefan Bubble";
     src: local("ABC Stefan Trial Bubble"), local("ABCStefanTrial-Bubble"), local("ABC Stefan Bubble");
   }
-  #howto { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow-x: hidden; overflow-y: auto; }
+  #howto { position: fixed; inset: 0; z-index: 1000; background: #fff; cursor: pointer; overflow-x: hidden; overflow-y: auto; }
   #howto[hidden] { display: none; }
   #howto .stage { position: relative; width: 1512px; height: 982px; left: 50%; margin-left: -756px;
     transform-origin: top center; color: #000; line-height: normal; font-style: normal;
@@ -41,7 +41,7 @@
   var box = document.getElementById('howto'), stage = box.querySelector('.stage');
   function fit() { stage.style.transform = 'scale(' + Math.min(1, window.innerWidth / 1512) + ')'; }
   window.addEventListener('resize', fit); fit();
-  box.querySelector('.howto-close').onclick = function () { box.hidden = true; };
+  box.onclick = function () { box.hidden = true; }; // click anywhere (Close included) to dismiss
 })();
 </script>
 <h1>Florida Man Daily (skeleton)</h1>
