@@ -44,7 +44,10 @@
   #ddEnter h1 { margin: 0; font-weight: 400; font-size: var(--big); }
   #ddEnter .tagline { margin: calc(24 * var(--u)) 0 0; width: min(100%, 10.9em); }
   #ddHowto h1 { margin: 0 0 calc(70 * var(--u)); font-weight: 400; font-size: var(--big); }
-  #ddHowto ul { margin: 0; padding-left: 1.5em; width: min(100%, 26.2em); box-sizing: border-box; text-align: left; }
+  /* All three pages are stacked in one cell sized to the longest, so the title and the 1/3 pager never move. */
+  #ddSteps { display: grid; width: min(100%, 26.2em); }
+  #ddHowto ul { grid-area: 1 / 1; visibility: hidden; margin: 0; padding-left: 1.5em; box-sizing: border-box; text-align: left; }
+  #ddHowto ul.on { visibility: visible; }
   #ddHowto li + li { margin-top: 0.4em; }
   #ddHowto .pager { margin-top: calc(90 * var(--u)); display: flex; gap: 0.6em; align-items: center; }
 </style>
@@ -63,7 +66,7 @@
   <div class="bar"><button class="bubble" type="button" id="ddClose" aria-label="Close">X</button></div>
   <div class="middle">
     <h1 class="bubble">How to Play</h1>
-    <ul id="ddSteps"></ul>
+    <div id="ddSteps"></div>
     <div class="pager bubble">
       <button type="button" id="ddPrev" aria-label="Previous">&lt;</button>
       <span id="ddPage">1/3</span>
@@ -81,8 +84,12 @@
   ];
   var enter = document.getElementById('ddEnter'), howto = document.getElementById('ddHowto'), page = 0;
   function render() {
-    var ul = document.getElementById('ddSteps'); ul.innerHTML = '';
-    PAGES[page].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    var box = document.getElementById('ddSteps'); box.innerHTML = '';
+    PAGES.forEach(function (items, n) {
+      var ul = document.createElement('ul'); if (n === page) ul.className = 'on';
+      items.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      box.appendChild(ul);
+    });
     document.getElementById('ddPage').textContent = (page + 1) + '/' + PAGES.length;
   }
   function go(n) { if (n >= PAGES.length) { howto.hidden = true; return; } page = Math.max(0, n); render(); }
