@@ -13,7 +13,7 @@
 <script src="https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.es2017.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js" crossorigin="anonymous"></script>
 <style>
-  /* How-to-play screen, from the Figma frame (1512 x 982). */
+  /* Entry and how-to-play screens, from the Figma frames (1512 x 982): entry 4-50, how to play 18-369, 18-399, 19-407. */
   @font-face {
     font-family: "ABC Areal Mono";
     src: url("../ABCAreal/ABC%20Areal%20Mono/WOFF2/ABCArealMono-Regular.woff2") format("woff2");
@@ -23,33 +23,75 @@
     font-family: "ABC Stefan Bubble";
     src: local("ABC Stefan Trial Bubble"), local("ABCStefanTrial-Bubble"), local("ABC Stefan Bubble");
   }
-  /* Sizes follow the Figma frame (1512 x 982) and shrink with the window; text never goes below a readable floor. */
-  #howto { --u: min(1px, calc(100vw / 1512), calc(100vh / 982));
-    position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; box-sizing: border-box; background: #fff; cursor: pointer;
-    display: grid; grid-template-rows: auto minmax(0, 1fr); padding: max(14px, calc(36 * var(--u)));
-    color: #000; line-height: normal; font-family: "ABC Areal Mono", ui-monospace, Menlo, monospace; font-weight: 400;
-    font-size: max(16px, calc(36 * var(--u))); }
-  #howto[hidden] { display: none; }
-  #howto .howto-close { justify-self: end; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
-  #howto .middle { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; overflow-y: auto;
-    padding-bottom: calc(80 * var(--u)); }
-  #howto .howto-title { margin: 0 0 calc(30 * var(--u)); font-weight: 400; font-size: max(26px, calc(72 * var(--u))); text-align: center;
-    font-family: "ABC Stefan Bubble", "ABC Areal Mono", ui-monospace, monospace; }
-  #howto .howto-body { margin: 0; width: min(100%, 26.2em); height: auto; }
+  @font-face {
+    font-family: "ABC Stefan Simple";
+    src: local("ABC Stefan Trial Simple"), local("ABCStefanTrial-Simple"), local("ABC Stefan Simple");
+  }
+  /* Sizes follow the Figma frame and shrink with the window; text never goes below a readable floor. Nothing scrolls. */
+  .intro { --u: min(1px, calc(100vw / 1512), calc(100vh / 982));
+    --big: max(28px, calc(72 * var(--u))); --small: max(16px, calc(36 * var(--u))); --pad: max(14px, calc(36 * var(--u)));
+    position: fixed; inset: 0; z-index: 1000; height: 100vh; height: 100dvh; box-sizing: border-box; overflow: hidden;
+    background: #fff; color: #000; cursor: pointer; line-height: normal; font-weight: 400;
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: var(--pad);
+    font-family: "ABC Stefan Simple", "ABC Areal Mono", ui-monospace, Menlo, monospace; font-size: var(--small); }
+  .intro[hidden] { display: none; }
+  .intro .bubble { font-family: "ABC Stefan Bubble", "ABC Areal Mono", ui-monospace, Menlo, monospace; }
+  .intro .bar { display: flex; justify-content: flex-end; align-items: center; min-height: 1.2em; }
+  .intro .middle { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; text-align: center; }
+  .intro .foot { display: flex; justify-content: center; min-height: 1.2em; }
+  .intro button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  #ddEnter .pencils { display: block; width: calc(150 * var(--u)); min-width: 90px; height: auto; margin-bottom: calc(10 * var(--u)); }
+  #ddEnter h1 { margin: 0; font-weight: 400; font-size: var(--big); }
+  #ddEnter .tagline { margin: calc(24 * var(--u)) 0 0; width: min(100%, 10.9em); }
+  #ddHowto h1 { margin: 0 0 calc(70 * var(--u)); font-weight: 400; font-size: var(--big); }
+  #ddHowto ul { margin: 0; padding-left: 1.5em; width: min(100%, 26.2em); box-sizing: border-box; text-align: left; }
+  #ddHowto li + li { margin-top: 0.4em; }
+  #ddHowto .pager { margin-top: calc(90 * var(--u)); display: flex; gap: 0.6em; align-items: center; }
 </style>
 </head>
 <body>
-<div id="howto" role="dialog" aria-label="How to play">
-  <button class="howto-close" type="button">Close</button>
+<div id="ddEnter" class="intro" role="dialog" aria-label="Doodle Duel">
+  <div class="bar"></div>
   <div class="middle">
-    <h1 class="howto-title">welcome to doodle duel</h1>
-    <p class="howto-body">Everyone joins a room on their own device. Each round, one player draws a secret word while everyone else types guesses, and an AI guesses too. If a friend gets it first, you guys score! If the AI gets it first, or nobody gets it before time runs out, the AI scores. No spelling!</p>
+    <img class="pencils" src="../doodle-duel.svg" alt="">
+    <h1 class="bubble">doodle duel</h1>
+    <p class="tagline">Draw. Guess. Doodle. Duel.</p>
   </div>
+  <div class="foot"><button type="button">Play</button></div>
+</div>
+<div id="ddHowto" class="intro" role="dialog" aria-label="How to play" hidden>
+  <div class="bar"><button class="bubble" type="button" id="ddClose" aria-label="Close">X</button></div>
+  <div class="middle">
+    <h1 class="bubble">How to Play</h1>
+    <ul id="ddSteps"></ul>
+    <div class="pager bubble">
+      <button type="button" id="ddPrev" aria-label="Previous">&lt;</button>
+      <span id="ddPage">1/3</span>
+      <button type="button" id="ddNext" aria-label="Next">&gt;</button>
+    </div>
+  </div>
+  <div class="foot"></div>
 </div>
 <script>
 (function () {
-  var box = document.getElementById('howto');
-  box.onclick = function () { box.hidden = true; }; // click anywhere (Close included) to dismiss
+  var PAGES = [
+    ["Join or host a room.", "Customize number of players and timer settings"],
+    ["Each round, one player draws a secret word while everyone else types guesses, and an AI guesses too.", "No spelling!"],
+    ["If a friend gets it first, you guys score! If the AI gets it first, or nobody gets it before time runs out, the AI scores."]
+  ];
+  var enter = document.getElementById('ddEnter'), howto = document.getElementById('ddHowto'), page = 0;
+  function render() {
+    var ul = document.getElementById('ddSteps'); ul.innerHTML = '';
+    PAGES[page].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    document.getElementById('ddPage').textContent = (page + 1) + '/' + PAGES.length;
+  }
+  function go(n) { if (n >= PAGES.length) { howto.hidden = true; return; } page = Math.max(0, n); render(); }
+  enter.onclick = function () { enter.hidden = true; page = 0; render(); howto.hidden = false; };  // click anywhere to continue
+  howto.onclick = function () { go(page + 1); };                                                     // click anywhere for the next page
+  document.getElementById('ddPrev').onclick = function (e) { e.stopPropagation(); go(page - 1); };
+  document.getElementById('ddNext').onclick = function (e) { e.stopPropagation(); go(page + 1); };
+  document.getElementById('ddClose').onclick = function (e) { e.stopPropagation(); howto.hidden = true; };
+  render();
 })();
 </script>
 <h1>Doodle Duel (skeleton)</h1>
