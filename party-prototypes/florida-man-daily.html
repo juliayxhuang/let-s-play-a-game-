@@ -52,10 +52,17 @@
   #game .top-title { text-align: center; white-space: nowrap; }
   #board { width: min(100%, 19em); font-size: var(--big); }
   #headline { font-size: var(--big); }
-  /* every blank keeps one fixed width, selected or not, so the headline never reflows */
-  #headline .blank { cursor: pointer; white-space: nowrap; display: inline-block; text-align: center; box-sizing: border-box; vertical-align: baseline; }
-  #headline input { font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; margin: 0;
-    text-align: center; caret-color: #000; max-width: 100%; }
+  /* Each blank is as wide as its hidden word, selected or not, so the headline never reflows.
+     Unhinted: one underline. After the first hint: one dash per letter, revealed letters in orange.
+     The selected blank's underline turns orange and you type right on it. */
+  #headline .blank { position: relative; display: inline-block; vertical-align: baseline; cursor: pointer; white-space: nowrap; }
+  #headline .cells { display: flex; gap: 0.08em; }
+  #headline .cell { flex: 1; text-align: center; color: #f60; border-bottom: 0.045em solid #000; }
+  #headline .blank.sel .cell { border-bottom-color: #f60; }
+  #headline .blank.typing .cell { color: transparent; }
+  #headline input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box;
+    font: inherit; color: #000; background: transparent; border: 0; outline: none; padding: 0; margin: 0;
+    text-align: center; caret-color: #000; }
   #msg { font-size: var(--small); margin-top: 12px; min-height: 1.15em; }
   #msg[hidden] { display: none; }
   #play { display: flex; justify-content: space-between; align-items: flex-end; }
@@ -65,7 +72,7 @@
     max-height: 40vh; overflow-y: auto; }
 
   /* Results (Figma: florida man results) */
-  #article { display: block; color: inherit; text-decoration: none; font-size: var(--small); }
+  #article { display: block; color: inherit; text-decoration: none; font-size: var(--small); margin-top: max(16px, calc(36 * var(--u))); }
   #article[hidden] { display: none; }
   #results { display: flex; flex-direction: column; align-items: center; gap: calc(36 * var(--u)); margin-top: calc(110 * var(--u)); font-size: var(--small); }
   #results[hidden] { display: none; }
@@ -314,18 +321,25 @@ function easiest() {
 function render() {
   $("headline").innerHTML = words.map((w, i) => {
     if (how[i]) return esc(w);
-    // unhinted: same-size blank; hint 1 = one underscore per letter; later hints fill in letters
+    // blank as wide as the word; unhinted = one underline, hinted = one dash per letter with revealed letters filled in
     const c = clean(w), n = lettersShown(i);
-    const shown = !hintN[i] ? BLANK : (c.slice(0, n) + "_".repeat(c.length - n)).split("").join("\u2009");
-    const bw = `width:${Math.max(blankEm(BLANK), blankEm(shown))}em`;
-    if (i === sel && !finished) return `<input id="guess" class="blank" style="${bw}" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your guess" placeholder="${hintN[i] ? shown : ""}">`;
-    return `<span class="blank" style="${bw}" data-i="${i}">${shown}</span>`;
+    const cells = !hintN[i] ? `<span class="cell">\u00a0</span>`
+      : c.split("").map((ch, k) => `<span class="cell">${k < n ? esc(ch) : "\u00a0"}</span>`).join("");
+    const isSel = i === sel && !finished;
+    const input = isSel ? `<input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your guess">` : "";
+    return `<span class="blank${isSel ? " sel" : ""}" style="width:${blankEm(w)}em" data-i="${i}"><span class="cells">${cells}</span>${input}</span>`;
   }).join(" ");
-  $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = e => { e.stopPropagation(); sel = +s.dataset.i; typed = ""; render(); });
+  $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = e => {
+    e.stopPropagation();
+    if (+s.dataset.i === sel) { const g = $("guess"); if (g) g.focus(); return; }
+    sel = +s.dataset.i; typed = ""; render();
+  });
   const input = $("guess");
   if (input) {
     input.value = typed;
-    input.oninput = () => { typed = input.value; };
+    const box = input.parentElement;
+    box.classList.toggle("typing", !!typed);
+    input.oninput = () => { typed = input.value; box.classList.toggle("typing", !!typed); };
     input.onkeydown = e => { if (e.key === "Enter") guess(); };
     if (document.getElementById("howto").hidden && document.getElementById("enter").hidden) input.focus();
   }
@@ -340,7 +354,7 @@ function render() {
 function blankEm(text) {
   const m = $("measure"); m.textContent = text || "";
   const px = m.getBoundingClientRect().width, fs = parseFloat(getComputedStyle(m).fontSize) || 1;
-  return (px / fs + 0.1).toFixed(3);
+  return (px / fs + 0.15).toFixed(3);
 }
 
 function showGuesses(open) {
