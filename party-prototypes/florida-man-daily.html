@@ -4,44 +4,64 @@
 <meta charset="utf-8">
 <title>Florida Man Daily (skeleton)</title>
 <style>
-  /* How-to-play screen, from the Figma frame (1512 x 982). */
-  @font-face {
-    font-family: "ABC Areal Mono";
-    src: url("../ABCAreal/ABC%20Areal%20Mono/WOFF2/ABCArealMono-Regular.woff2") format("woff2");
-    font-weight: 400; font-style: normal; font-display: block;
-  }
-  @font-face {
-    font-family: "ABC Stefan Bubble";
-    src: local("ABC Stefan Trial Bubble"), local("ABCStefanTrial-Bubble"), local("ABC Stefan Bubble");
-  }
-  #howto { position: fixed; inset: 0; z-index: 1000; background: #fff; cursor: pointer; overflow-x: hidden; overflow-y: auto; }
-  #howto[hidden] { display: none; }
-  #howto .stage { position: relative; width: 1512px; height: 982px; left: 50%; margin-left: -756px;
-    transform-origin: top center; color: #000; line-height: normal; font-style: normal;
-    font-family: "ABC Areal Mono", ui-monospace, Menlo, monospace; font-weight: 400; font-size: 36px; }
-  #howto .howto-title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center; white-space: nowrap; }
-  #howto .howto-body { position: absolute; margin: 0; font-size: 36px; }
-  #howto .howto-close { position: absolute; left: 1366px; top: 36px; padding: 0; border: 0; background: none;
+  /* Entry and how-to-play screens, from the Figma frames (1512 x 982). */
+  .intro { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow-x: hidden; overflow-y: auto; }
+  .intro[hidden] { display: none; }
+  .intro .stage { position: relative; width: 1512px; height: 982px; left: 50%; margin-left: -756px;
+    transform-origin: top center; color: #000; line-height: normal; font-style: normal; font-weight: 400;
+    font-family: "Hoefler Text", Georgia, serif; font-size: 36px; }
+  .intro .title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center;
+    white-space: nowrap; transform: translateX(-50%); }
+
+  /* Entry (Figma: florida man_enter) */
+  #enter .gator { position: absolute; left: 677.5px; top: 294.5px; width: 156px; height: 84.3px; transform: translateX(0); display: block; }
+  #enter .title { left: 756px; top: 414px; }
+  #enter .tagline { position: absolute; margin: 0; left: 590px; top: 522px; width: 332px; height: 108px; text-align: center; }
+  #enter .play { position: absolute; left: 755.5px; top: 757px; transform: translateX(-50%); padding: 0; border: 0;
+    background: none; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+
+  /* How to play (Figma: florida man_how to play). Click anywhere to close. */
+  #howto { cursor: pointer; }
+  #howto .title { left: 756.5px; top: 306px; }
+  #howto ul { position: absolute; left: 295px; top: 414px; width: 922px; height: 300px; margin: 0; padding: 0; list-style: disc; }
+  #howto li { margin: 0 0 12px 54px; }
+  #howto li:last-child { margin-bottom: 0; }
+  #howto .close { position: absolute; left: 1448px; top: 36px; padding: 0; border: 0; background: none;
     font: inherit; color: inherit; cursor: pointer; }
-  #howto .howto-title { left: 50%; top: 300px; transform: translateX(-50%);
-    font-family: "Hoefler Text", Georgia, serif; }
-  #howto .howto-body { left: 295px; top: 414px; width: 938px; height: 74px; }
 </style>
 </head>
 <body>
-<div id="howto" role="dialog" aria-label="How to play">
+<div id="enter" class="intro">
   <div class="stage">
-    <button class="howto-close" type="button">Close</button>
-    <h1 class="howto-title">Welcome to Only in Florida</h1>
-    <p class="howto-body">One real Florida Man headline a day, the same for everyone. Uncover the blacked-out words by guessing them.</p>
+    <img class="gator" src="../florida-man.svg" alt="">
+    <h1 class="title">Only in Florida</h1>
+    <p class="tagline">One real headline. Uncover the words by guessing them.</p>
+    <button class="play" type="button">Play</button>
+  </div>
+</div>
+<div id="howto" class="intro" role="dialog" aria-label="How to play" hidden>
+  <div class="stage">
+    <button class="close" type="button" aria-label="Close">X</button>
+    <h1 class="title">How to play</h1>
+    <ul>
+      <li>One headline a day, the same for everyone.</li>
+      <li>Up to 5 words are blacked out. Uncover them all to win.</li>
+      <li>Click a blacked-out word to select it, then guess it or ask for a hint.</li>
+      <li>Hints change each day.</li>
+      <li>Fewer hints means a better score. Share your result grid with friends when you're done.</li>
+    </ul>
   </div>
 </div>
 <script>
 (function () {
-  var box = document.getElementById('howto'), stage = box.querySelector('.stage');
-  function fit() { stage.style.transform = 'scale(' + Math.min(1, window.innerWidth / 1512) + ')'; }
+  var enter = document.getElementById('enter'), howto = document.getElementById('howto');
+  function fit() {
+    var t = 'scale(' + Math.min(1, window.innerWidth / 1512) + ')';
+    document.querySelectorAll('.intro .stage').forEach(function (s) { s.style.transform = t; });
+  }
   window.addEventListener('resize', fit); fit();
-  box.onclick = function () { box.hidden = true; }; // click anywhere (Close included) to dismiss
+  enter.querySelector('.play').onclick = function () { enter.hidden = true; howto.hidden = false; };
+  howto.onclick = function () { howto.hidden = true; document.getElementById('guess').focus(); }; // click anywhere (X included) to close
 })();
 </script>
 <h1>Florida Man Daily (skeleton)</h1>
