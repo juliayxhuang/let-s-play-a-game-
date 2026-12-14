@@ -26,6 +26,9 @@
   .screen[hidden] { display: none; }
   .intro { z-index: 1000; cursor: pointer; }
   .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
+  /* game top bar: house, title and ? on one line, centered on each other */
+  #game > .bar:first-child { align-items: center; min-height: max(32px, calc(48 * var(--u))); }
+  #game > .bar:first-child > * { display: flex; align-items: center; line-height: 1; }
   .bar > :first-child { justify-self: start; }
   .bar > :last-child { justify-self: end; }
   .middle { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
