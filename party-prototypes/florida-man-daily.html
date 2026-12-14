@@ -48,7 +48,7 @@
       <li>One headline a day, the same for everyone.</li>
       <li>Up to 5 words are blacked out. Uncover them all to win.</li>
       <li>Click a blacked-out word to select it, then guess it or ask for a hint.</li>
-      <li>Hints change each day.</li>
+      <li>Hints come in order: the letter count, then a clue, then one letter at a time.</li>
       <li>Fewer hints means a better score. Share your result grid with friends when you're done.</li>
     </ul>
   </div>
@@ -81,7 +81,7 @@
 </script>
 <h1>Florida Man Daily (skeleton)</h1>
 <p>One real Florida Man headline a day, the same for everyone. Uncover the blacked-out words by guessing them.
-Stuck? Take a hint (first the letter count, then one letter at a time) or reveal the word, but fewer hints and reveals means a better score.<br>
+Stuck? Take a hint (first the letter count, then a clue, then one letter at a time) or reveal the word, but fewer hints and reveals means a better score.<br>
 <small>Click a blacked-out word to select it, then guess it or ask for a hint.</small></p>
 
 <p id="dayinfo"></p>
@@ -227,6 +227,8 @@ const POOL = [
 // How many words are hidden: half the non-trivial words, rounded up, at most 5
 const MAX_HIDDEN = 5;
 const BLANK = "█████"; // same-size blank for every hidden word, so length isn't given away
+// Context clues, shown as the second hint. Keyed by the cleaned word; a word with no clue skips straight to letters.
+const CLUES = {"13k":"A dollar amount: thirteen grand","17":"A number: one more than sweet sixteen","2":"A number: a pair","28":"A number: four weeks' worth of days","2m":"A dollar amount: two with six zeros","40":"A number: four tens","430":"A dollar amount: just over four hundred","5":"A number: fingers on one hand","7":"A number: days in a week","77":"An age: two sevens","about":"Concerning, regarding","admits":"Confesses to","agent":"Spy, or someone who represents you","ago":"In the past, back then","agrees":"Says yes, gives in","angry":"Mad, fuming","arm":"Limb between shoulder and hand","around":"Here and there, nearby","arrest":"What police do with handcuffs (noun)","arrested":"Taken into custody","asks":"Inquires, wants to know","atm":"Cash machine, by its initials","attempt":"A try","attempts":"Tries","authorities":"Officials in charge, like police","bad":"Not good","bald":"Hairless, like a certain national bird","base":"Military installation","be":"Exist (two letters)","beach":"Sandy shore","before":"Prior to","being":"Existing; or a creature","bin":"Container for recycling","bitten":"Chomped on","bourbon":"New Orleans street named for a whiskey","bringing":"Carrying along","bugs":"Insects, or people who pester","buren":"Van ___ (county named for a president)","busted":"Caught red-handed","butt":"Rear end","buys":"Purchases","calm":"Cool and collected","captain":"Ship's commander, or a rum mascot's title","car":"Four-wheeled vehicle","caring":"Kind, thoughtful","caught":"Nabbed","causing":"Bringing about","charmer":"Someone who wins people (or snakes) over","chase":"Pursuit","chases":"Runs after","chomps":"Bites down hard","chucking":"Tossing","chugs":"Drinks fast","cia":"US spy agency, by its initials","claim":"Assert","close":"Near, as in a near-miss encounter","coast":"Shoreline; ___ Guard","confronts":"Faces head-on","contractor":"Builder for hire","cop":"Police officer, informally","cops":"Police officers, informally","country":"Nation","crab":"Clawed sea creature","cross":"Go from one side to the other","cut":"Ended early, trimmed","damage":"Harm, destruction","dawn":"Sunrise","days":"Units of 24 hours","deputies":"Sheriff's officers","door":"Thing you open to go inside","down":"Opposite of up","dressed":"Wearing an outfit","drinking":"Sipping or chugging","during":"Throughout, while something lasts","eagle":"National bird","eats":"Consumes food","egg":"Breakfast item from a hen","epcot":"Disney park with a giant golf ball","escape":"Get away","ever":"At any time","face":"Front of the head; or confront","faces":"Confronts","facing":"Up against","fails":"Doesn't work out","falling":"Tumbling down","falls":"Tumbles","fear":"Phobia","fence":"Yard barrier","feral":"Wild, untamed","fill":"Plug up","finds":"Discovers","fire":"Flames; ___ station","firing":"Shooting","fishing":"Hobby with a rod and reel","flee":"Run away","floor":"What you stand on indoors","force":"Strength; Space ___","fourth":"Number four in a sequence","front":"Opposite of back","full":"Packed, no room left","fury":"Rage","garbage":"Trash","get":"Obtain","gets":"Obtains","giant":"Huge","gives":"Hands over","go":"Leave, or match (\"to ___ with\")","goes":"Heads off","ground":"Stand your ___ (self-defense law)","guard":"Protector; Coast ___","guy":"Dude","half":"Fifty percent","hand":"End of an arm","hands":"Ends of the arms","hangs":"Spends time idly (\"___ out\")","has":"Owns, possesses","he":"That man","head":"Top of the body","hed":"\"He would,\" contracted","help":"Assist","high":"Steep, as prices","him":"That man (object form)","hit":"Struck","hitching":"___ a ride","home":"Where you live","hot":"Very warm","house":"Place to live; Waffle ___","hucking":"Throwing, informally","human":"Person","hungry":"Wanting food","ida":"Hurricane that hit Louisiana in 2021","if":"Whether","inside":"Within","jaws":"Mouth parts that bite","joe":"Common first name; ___'s Crab Shack","journey":"Trip","joyride":"A spin in a vehicle that isn't yours","juno":"Florida beach town named for a Roman goddess","keeping":"Holding on to","key":"Florida ___, or a lock opener","king":"Monarch; Burger ___","known":"Famous, recognized","land":"Property, ground","large":"Big","last":"Final; previous","leads":"Heads up, as a chase","leash":"Dog walker's line","leave":"Go away from","leg":"Limb you stand on","life":"Existence","lime":"Green citrus; Key ___ pie","litter":"Trash on the ground","live":"Alive","living":"Residing","local":"Nearby, in the area","london":"UK capital","long":"Lengthy","looking":"Searching","loses":"Misplaces","lost":"Gone missing","mac":"Pasta paired with cheese","makes":"Creates","man":"Guy","meat":"Steak or pork, for example","meats":"Steaks and such","menu":"List of what's to eat","mile":"5,280 feet","milton":"Hurricane that hit Florida in 2024","months":"About 30 days each","morgan":"Captain ___, the rum pirate","motorcycle":"Two-wheeled motor vehicle","mum":"Mother, British style","napkin":"Table cloth for your lap","nearly":"Almost","neighborhood":"Local area","new":"Fresh","not":"Negation","notes":"Short written messages","off":"Away from","officers":"Police","ok":"Alright, in two letters","onto":"Up on top of","open":"Unlock, unseal","out":"Not in","outrun":"Run faster than","over":"Above, or across","own":"Belonging to oneself","pete":"St. ___, Florida city (short)","pie":"Baked dessert with a crust","plus":"Added to","point":"Prove a ___","pond":"Small body of water","poop":"What dog owners pick up","popular":"Well-liked","posed":"Pretended to be","posts":"Shares online","pounds":"Units of weight","prices":"Costs","prize":"Award","prove":"Demonstrate","puppy":"Young dog","rare":"Uncommon","real":"Genuine","removes":"Takes out","reptile":"Cold-blooded scaly animal","rethink":"Reconsider","ride":"A trip in a vehicle","riding":"Sitting on and steering","risks":"Puts in danger","river":"Flowing body of water","road":"Street","rob":"Steal from","roof":"Top of a building","run":"Go fast on foot","save":"Rescue","saving":"Rescuing","say":"State","says":"States","senior":"Older person","shaming":"Calling out publicly","sheriff":"County's top cop","shipping":"Sending by mail","shocking":"Surprising","short":"Not tall; brief","should":"Ought to","slapping":"Smacking","snakes":"Slithering reptiles","sneaking":"Creeping quietly","snook":"Florida game fish","space":"Outer ___","spotted":"Seen","st":"Saint, abbreviated","stand":"___ your ground","state":"One of fifty","station":"Fire ___","stay":"Remain","stays":"Remains","stealing":"Taking without paying","steals":"Takes without paying","stole":"Took without paying","stolen":"Taken without paying","street":"Road in town","takes":"Grabs","target":"Big-box store with a bullseye logo","teeth":"Things in a mouth","thanks":"Expresses gratitude","theft":"Stealing","them":"Those people or things","throw":"Toss","tied":"Knotted, fastened","tiktok":"Short-video app","timing":"When something happens","tooth":"Something in a mouth","top":"Best, first","train":"Rail vehicle","trap":"Catch","traps":"Catches","tree":"Plant with a trunk","tries":"Attempts","trouble":"Problems","trying":"Attempting","tub":"Hot ___","turning":"Switching (to)","unleashes":"Lets loose","up":"Opposite of down","upon":"On","upset":"Annoyed","use":"Function, ability to work","uses":"Employs","using":"Employing","van":"___ Buren","venomous":"Poisonous, like some snakes","viral":"Spreading fast online","vodka":"Clear liquor","voyage":"Long trip by sea","walk":"Go on foot","warns":"Cautions","was":"Past of \"is\"","way":"Method","while":"During","who":"Which person","win":"Come in first","wings":"Bird parts, often with hot sauce","wont":"\"Will not,\" contracted","worst":"Least good","worth":"Value","wrestles":"Grapples with","yard":"Lawn","your":"Belonging to you"};
 // Short words that start out visible
 const FREE = new Set("a an the to in of on at for with and after his her by from into is as it its".split(" "));
 // Words that get revealed first when you press "Reveal a word" (most guessable)
@@ -242,6 +244,9 @@ const dayNum = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.
 let idx = dayNum % POOL.length, label = `Daily #${idx + 1} · ${today.toDateString()}`;
 
 let words, how, hintN, sel, reveals, hints, wrong, finished;
+// Hint 1 = letter count, hint 2 = clue (if the word has one), then one letter per hint.
+const clueOf = i => CLUES[clean(words[i])];
+const lettersShown = i => Math.max(0, hintN[i] - (clueOf(i) ? 2 : 1));
 
 function load() {
   words = POOL[idx].split(/\s+/);
@@ -270,13 +275,14 @@ function render() {
   $("headline").innerHTML = words.map((w, i) => {
     if (how[i]) return esc(w);
     // hint 1 = letter count (one block per letter); hint 2+ = letters one at a time
-    const c = clean(w), shown = !hintN[i] ? BLANK : c.slice(0, hintN[i] - 1) + "_".repeat(c.length - hintN[i] + 1);
+    const c = clean(w), n = lettersShown(i), shown = !hintN[i] ? BLANK : c.slice(0, n) + "_".repeat(c.length - n);
     const style = i === sel ? "outline:3px solid; cursor:pointer" : "cursor:pointer";
     return `<span data-i="${i}" style="${style}">${shown}</span>`;
   }).join(" ");
   $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = () => { sel = +s.dataset.i; $("msg").textContent = ""; render(); $("guess").focus(); });
   const left = how.filter(h => !h).length;
-  $("sel").textContent = sel === null ? "" : `Selected: word ${sel + 1} of ${words.length}`;
+  $("sel").textContent = sel === null ? "" : `Selected: word ${sel + 1} of ${words.length}`
+    + (hintN[sel] >= 2 && clueOf(sel) ? ` · Clue: ${clueOf(sel)}` : "");
   $("stats").textContent = `Hidden words left: ${left} · Hints: ${hints} · Reveals: ${reveals} · Wrong guesses: ${wrong}`;
   if (!left && !finished) finish();
 }
@@ -300,7 +306,7 @@ function guess() {
 function hint() {
   if (finished || sel === null) return;
   hintN[sel]++; hints++;
-  if (hintN[sel] - 1 >= clean(words[sel]).length) { how[sel] = "revealed"; sel = firstHidden(); }
+  if (lettersShown(sel) >= clean(words[sel]).length) { how[sel] = "revealed"; sel = firstHidden(); }
   render();
 }
 
