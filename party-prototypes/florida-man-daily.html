@@ -5,10 +5,10 @@
 <title>Florida Man Daily (skeleton)</title>
 <style>
   /* Entry and how-to-play screens, from the Figma frames (1512 x 982). */
-  .intro { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow-x: hidden; overflow-y: auto; }
+  .intro { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow: hidden; cursor: pointer; }
   .intro[hidden] { display: none; }
-  .intro .stage { position: relative; width: 1512px; height: 982px; left: 50%; margin-left: -756px;
-    transform-origin: top center; color: #000; line-height: normal; font-style: normal; font-weight: 400;
+  .intro .stage { position: absolute; width: 1512px; height: 982px; left: 50%; top: 50%;
+    margin-left: -756px; margin-top: -491px; transform-origin: center center; color: #000; line-height: normal; font-style: normal; font-weight: 400;
     font-family: "Hoefler Text", Georgia, serif; font-size: 36px; }
   .intro .title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center;
     white-space: nowrap; transform: translateX(-50%); }
@@ -17,11 +17,11 @@
   #enter .gator { position: absolute; left: 677.5px; top: 294.5px; width: 156px; height: 84.3px; transform: translateX(0); display: block; }
   #enter .title { left: 756px; top: 414px; }
   #enter .tagline { position: absolute; margin: 0; left: 590px; top: 522px; width: 332px; height: 108px; text-align: center; }
-  #enter .play { position: absolute; left: 755.5px; top: 757px; transform: translateX(-50%); padding: 0; border: 0;
-    background: none; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
+  #enter .date { position: absolute; margin: 0; left: 755px; top: 36px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  #enter .play { position: absolute; left: 757.5px; top: 874px; transform: translateX(-50%); font-size: 72px; padding: 0; border: 0;
+    background: none; font-family: inherit; line-height: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
 
   /* How to play (Figma: florida man_how to play). Click anywhere to close. */
-  #howto { cursor: pointer; }
   #howto .title { left: 756.5px; top: 306px; }
   #howto ul { position: absolute; left: 295px; top: 414px; width: 922px; height: 300px; margin: 0; padding: 0; list-style: disc; }
   #howto li { margin: 0 0 12px 54px; }
@@ -33,6 +33,7 @@
 <body>
 <div id="enter" class="intro">
   <div class="stage">
+    <p class="date"><span id="enterDate"></span><br>No. <span id="enterNo"></span></p>
     <img class="gator" src="../florida-man.svg" alt="">
     <h1 class="title">Only in Florida</h1>
     <p class="tagline">One real headline. Uncover the words by guessing them.</p>
@@ -55,13 +56,27 @@
 <script>
 (function () {
   var enter = document.getElementById('enter'), howto = document.getElementById('howto');
+  // Fit the whole 1512 x 982 frame in the window, so nothing scrolls.
   function fit() {
-    var t = 'scale(' + Math.min(1, window.innerWidth / 1512) + ')';
+    var t = 'scale(' + Math.min(1, window.innerWidth / 1512, window.innerHeight / 982) + ')';
     document.querySelectorAll('.intro .stage').forEach(function (s) { s.style.transform = t; });
   }
   window.addEventListener('resize', fit); fit();
-  enter.querySelector('.play').onclick = function () { enter.hidden = true; howto.hidden = false; };
-  howto.onclick = function () { howto.hidden = true; document.getElementById('guess').focus(); }; // click anywhere (X included) to close
+  // Date and puzzle number. No. 1 is December 14, 2026, the day the game launched.
+  var now = new Date();
+  var day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+  document.getElementById('enterDate').textContent =
+    now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  document.getElementById('enterNo').textContent = day - Date.UTC(2026, 11, 14) / 86400000 + 1;
+  // No scrolling while an intro screen is up.
+  document.documentElement.style.overflow = 'hidden';
+  // Click anywhere to move on: entry, then how to play, then the game.
+  enter.onclick = function () { enter.hidden = true; howto.hidden = false; };
+  howto.onclick = function () {
+    howto.hidden = true;
+    document.documentElement.style.overflow = '';
+    document.getElementById('guess').focus();
+  };
 })();
 </script>
 <h1>Florida Man Daily (skeleton)</h1>
