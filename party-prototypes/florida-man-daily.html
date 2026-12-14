@@ -2,12 +2,12 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Florida Man Daily (skeleton)</title>
+<title>Only in Florida</title>
 <style>
   /* Entry and how-to-play screens, from the Figma frames (1512 x 982). */
   .intro { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow: hidden; cursor: pointer; }
   .intro[hidden] { display: none; }
-  .intro .stage { position: absolute; width: 1512px; height: 982px; left: 50%; top: 50%;
+  .intro .stage, #game .stage { position: absolute; width: 1512px; height: 982px; left: 50%; top: 50%;
     margin-left: -756px; margin-top: -491px; transform-origin: center center; color: #000; line-height: normal; font-style: normal; font-weight: 400;
     font-family: "Hoefler Text", Georgia, serif; font-size: 36px; }
   .intro .title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center;
@@ -22,12 +22,33 @@
     background: none; font-family: inherit; line-height: inherit; color: inherit; cursor: pointer; white-space: nowrap; }
 
   /* How to play (Figma: florida man_how to play). Click anywhere to close. */
-  #howto .title { left: 756.5px; top: 306px; }
-  #howto ul { position: absolute; left: 295px; top: 414px; width: 922px; height: 300px; margin: 0; padding: 0; list-style: disc; }
+  #howto .title { left: 755.5px; top: 225px; }
+  #howto ul { position: absolute; left: 295px; top: 378px; width: 922px; height: 372px; margin: 0; padding: 0; list-style: disc; }
   #howto li { margin: 0 0 12px 54px; }
   #howto li:last-child { margin-bottom: 0; }
   #howto .close { position: absolute; left: 1448px; top: 36px; padding: 0; border: 0; background: none;
     font: inherit; color: inherit; cursor: pointer; }
+
+  /* Game screen (Figma: florida man_blank, plus the guesses-open and selected-blank frames) */
+  #game { position: fixed; inset: 0; background: #fff; overflow: hidden; }
+  #game button { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  #game .home { position: absolute; left: 36px; top: 36px; width: 37.8px; height: 45px; display: block; }
+  #game .home img { position: absolute; left: -1.35px; top: -1.35px; width: 40.5px; height: 47.7px; display: block; }
+  #game .top-title { position: absolute; margin: 0; left: 755.5px; top: 39px; transform: translateX(-50%); white-space: nowrap; }
+  #game .help { position: absolute; left: 1463px; top: 36px; }
+  #board { position: absolute; left: 72px; top: 367px; width: 1367px; text-align: center; }
+  #headline { margin: 0; font-weight: 400; font-size: 72px; line-height: normal; }
+  #headline .blank { cursor: pointer; white-space: nowrap; }
+  #headline input { font: inherit; color: inherit; background: transparent; border: 0; outline: none; padding: 0; margin: 0;
+    text-align: center; caret-color: #000; }
+  #msg { margin: 12px 0 0; min-height: 41px; }
+  #game .hint { position: absolute; left: 1402px; top: 874px; transform: translateX(-50%); font-size: 72px; white-space: nowrap; }
+  #game .guesses { position: absolute; left: 159px; top: 874px; transform: translateX(-50%); font-size: 72px; white-space: nowrap; }
+  #guessList { position: absolute; left: 75px; bottom: 19px; transform: translateX(-50%); margin: 0; padding: 0;
+    list-style: none; text-align: center; white-space: nowrap; cursor: pointer; }
+  #done { position: absolute; left: 72px; top: 620px; width: 1367px; text-align: center; }
+  #done p, #done pre { margin: 0 0 12px; font: inherit; }
+  #measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; font-size: 72px; }
 </style>
 </head>
 <body>
@@ -48,7 +69,7 @@
       <li>One headline a day, the same for everyone.</li>
       <li>Up to 5 words are blacked out. Uncover them all to win.</li>
       <li>Click a blacked-out word to select it, then guess it or ask for a hint.</li>
-      <li>Hints come in order: the letter count, then a clue, then one letter at a time.</li>
+      <li>The first hint shows how many letters the word has. The second gives you some context. After that, each hint reveals a letter.</li>
       <li>Fewer hints means a better score. Share your result grid with friends when you're done.</li>
     </ul>
   </div>
@@ -59,7 +80,7 @@
   // Fit the whole 1512 x 982 frame in the window, so nothing scrolls.
   function fit() {
     var t = 'scale(' + Math.min(1, window.innerWidth / 1512, window.innerHeight / 982) + ')';
-    document.querySelectorAll('.intro .stage').forEach(function (s) { s.style.transform = t; });
+    document.querySelectorAll('.stage').forEach(function (s) { s.style.transform = t; });
   }
   window.addEventListener('resize', fit); fit();
   // Date and puzzle number. No. 1 is December 14, 2026, the day the game launched.
@@ -68,41 +89,38 @@
   document.getElementById('enterDate').textContent =
     now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   document.getElementById('enterNo').textContent = day - Date.UTC(2026, 11, 14) / 86400000 + 1;
-  // No scrolling while an intro screen is up.
+  // Nothing on these screens scrolls.
   document.documentElement.style.overflow = 'hidden';
   // Click anywhere to move on: entry, then how to play, then the game.
   enter.onclick = function () { enter.hidden = true; howto.hidden = false; };
   howto.onclick = function () {
     howto.hidden = true;
-    document.documentElement.style.overflow = '';
-    document.getElementById('guess').focus();
+    var g = document.getElementById('guess'); if (g) g.focus();
   };
 })();
 </script>
-<h1>Florida Man Daily (skeleton)</h1>
-<p>One real Florida Man headline a day, the same for everyone. Uncover the blacked-out words by guessing them.
-Stuck? Take a hint (first the letter count, then a clue, then one letter at a time) or reveal the word, but fewer hints and reveals means a better score.<br>
-<small>Click a blacked-out word to select it, then guess it or ask for a hint.</small></p>
-
-<p id="dayinfo"></p>
-<h2 id="headline" style="font-family:monospace;line-height:1.6"></h2>
-
-<div id="play">
-  <p id="sel"></p>
-  <input id="guess" size="30" placeholder="guess the selected word" autofocus> <button id="go">Guess</button>
-  <button id="hint">Hint</button>
-  <button id="reveal">Reveal this word</button>
-  <p id="msg"></p>
+<div id="game">
+  <div class="stage">
+    <a class="home" href="../index.html" aria-label="Home"><img src="../home.svg" alt=""></a>
+    <p class="top-title">Only in Florida</p>
+    <button class="help" type="button" id="help" aria-label="How to play">?</button>
+    <div id="board">
+      <p id="headline"></p>
+      <p id="msg"></p>
+    </div>
+    <div id="play">
+      <button class="guesses" type="button" id="guessesBtn">Guesses</button>
+      <ul id="guessList" hidden></ul>
+      <button class="hint" type="button" id="hint">Hint</button>
+    </div>
+    <div id="done" hidden>
+      <p>Solved!</p>
+      <pre id="share"></pre>
+      <button id="copy" type="button">Copy result</button>
+    </div>
+    <span id="measure" aria-hidden="true"></span>
+  </div>
 </div>
-<p id="stats"></p>
-
-<div id="done" hidden>
-  <h3>Solved!</h3>
-  <pre id="share"></pre>
-  <button id="copy">Copy result</button>
-</div>
-
-<p><small><a href="#" id="random">Play a random headline instead (for testing)</a></small></p>
 
 <script>
 // Headline pool: filtered from juliayxhuang/florida-man-api (api/headlines.json).
@@ -226,7 +244,7 @@ const POOL = [
 
 // How many words are hidden: half the non-trivial words, rounded up, at most 5
 const MAX_HIDDEN = 5;
-const BLANK = "█████"; // same-size blank for every hidden word, so length isn't given away
+const BLANK = "_____"; // same-size blank for every hidden word, so length isn't given away
 // Context clues, shown as the second hint. Keyed by the cleaned word; a word with no clue skips straight to letters.
 const CLUES = {"13k":"A dollar amount: thirteen grand","17":"A number: one more than sweet sixteen","2":"A number: a pair","28":"A number: four weeks' worth of days","2m":"A dollar amount: two with six zeros","40":"A number: four tens","430":"A dollar amount: just over four hundred","5":"A number: fingers on one hand","7":"A number: days in a week","77":"An age: two sevens","about":"Concerning, regarding","admits":"Confesses to","agent":"Spy, or someone who represents you","ago":"In the past, back then","agrees":"Says yes, gives in","angry":"Mad, fuming","arm":"Limb between shoulder and hand","around":"Here and there, nearby","arrest":"What police do with handcuffs (noun)","arrested":"Taken into custody","asks":"Inquires, wants to know","atm":"Cash machine, by its initials","attempt":"A try","attempts":"Tries","authorities":"Officials in charge, like police","bad":"Not good","bald":"Hairless, like a certain national bird","base":"Military installation","be":"Exist (two letters)","beach":"Sandy shore","before":"Prior to","being":"Existing; or a creature","bin":"Container for recycling","bitten":"Chomped on","bourbon":"New Orleans street named for a whiskey","bringing":"Carrying along","bugs":"Insects, or people who pester","buren":"Van ___ (county named for a president)","busted":"Caught red-handed","butt":"Rear end","buys":"Purchases","calm":"Cool and collected","captain":"Ship's commander, or a rum mascot's title","car":"Four-wheeled vehicle","caring":"Kind, thoughtful","caught":"Nabbed","causing":"Bringing about","charmer":"Someone who wins people (or snakes) over","chase":"Pursuit","chases":"Runs after","chomps":"Bites down hard","chucking":"Tossing","chugs":"Drinks fast","cia":"US spy agency, by its initials","claim":"Assert","close":"Near, as in a near-miss encounter","coast":"Shoreline; ___ Guard","confronts":"Faces head-on","contractor":"Builder for hire","cop":"Police officer, informally","cops":"Police officers, informally","country":"Nation","crab":"Clawed sea creature","cross":"Go from one side to the other","cut":"Ended early, trimmed","damage":"Harm, destruction","dawn":"Sunrise","days":"Units of 24 hours","deputies":"Sheriff's officers","door":"Thing you open to go inside","down":"Opposite of up","dressed":"Wearing an outfit","drinking":"Sipping or chugging","during":"Throughout, while something lasts","eagle":"National bird","eats":"Consumes food","egg":"Breakfast item from a hen","epcot":"Disney park with a giant golf ball","escape":"Get away","ever":"At any time","face":"Front of the head; or confront","faces":"Confronts","facing":"Up against","fails":"Doesn't work out","falling":"Tumbling down","falls":"Tumbles","fear":"Phobia","fence":"Yard barrier","feral":"Wild, untamed","fill":"Plug up","finds":"Discovers","fire":"Flames; ___ station","firing":"Shooting","fishing":"Hobby with a rod and reel","flee":"Run away","floor":"What you stand on indoors","force":"Strength; Space ___","fourth":"Number four in a sequence","front":"Opposite of back","full":"Packed, no room left","fury":"Rage","garbage":"Trash","get":"Obtain","gets":"Obtains","giant":"Huge","gives":"Hands over","go":"Leave, or match (\"to ___ with\")","goes":"Heads off","ground":"Stand your ___ (self-defense law)","guard":"Protector; Coast ___","guy":"Dude","half":"Fifty percent","hand":"End of an arm","hands":"Ends of the arms","hangs":"Spends time idly (\"___ out\")","has":"Owns, possesses","he":"That man","head":"Top of the body","hed":"\"He would,\" contracted","help":"Assist","high":"Steep, as prices","him":"That man (object form)","hit":"Struck","hitching":"___ a ride","home":"Where you live","hot":"Very warm","house":"Place to live; Waffle ___","hucking":"Throwing, informally","human":"Person","hungry":"Wanting food","ida":"Hurricane that hit Louisiana in 2021","if":"Whether","inside":"Within","jaws":"Mouth parts that bite","joe":"Common first name; ___'s Crab Shack","journey":"Trip","joyride":"A spin in a vehicle that isn't yours","juno":"Florida beach town named for a Roman goddess","keeping":"Holding on to","key":"Florida ___, or a lock opener","king":"Monarch; Burger ___","known":"Famous, recognized","land":"Property, ground","large":"Big","last":"Final; previous","leads":"Heads up, as a chase","leash":"Dog walker's line","leave":"Go away from","leg":"Limb you stand on","life":"Existence","lime":"Green citrus; Key ___ pie","litter":"Trash on the ground","live":"Alive","living":"Residing","local":"Nearby, in the area","london":"UK capital","long":"Lengthy","looking":"Searching","loses":"Misplaces","lost":"Gone missing","mac":"Pasta paired with cheese","makes":"Creates","man":"Guy","meat":"Steak or pork, for example","meats":"Steaks and such","menu":"List of what's to eat","mile":"5,280 feet","milton":"Hurricane that hit Florida in 2024","months":"About 30 days each","morgan":"Captain ___, the rum pirate","motorcycle":"Two-wheeled motor vehicle","mum":"Mother, British style","napkin":"Table cloth for your lap","nearly":"Almost","neighborhood":"Local area","new":"Fresh","not":"Negation","notes":"Short written messages","off":"Away from","officers":"Police","ok":"Alright, in two letters","onto":"Up on top of","open":"Unlock, unseal","out":"Not in","outrun":"Run faster than","over":"Above, or across","own":"Belonging to oneself","pete":"St. ___, Florida city (short)","pie":"Baked dessert with a crust","plus":"Added to","point":"Prove a ___","pond":"Small body of water","poop":"What dog owners pick up","popular":"Well-liked","posed":"Pretended to be","posts":"Shares online","pounds":"Units of weight","prices":"Costs","prize":"Award","prove":"Demonstrate","puppy":"Young dog","rare":"Uncommon","real":"Genuine","removes":"Takes out","reptile":"Cold-blooded scaly animal","rethink":"Reconsider","ride":"A trip in a vehicle","riding":"Sitting on and steering","risks":"Puts in danger","river":"Flowing body of water","road":"Street","rob":"Steal from","roof":"Top of a building","run":"Go fast on foot","save":"Rescue","saving":"Rescuing","say":"State","says":"States","senior":"Older person","shaming":"Calling out publicly","sheriff":"County's top cop","shipping":"Sending by mail","shocking":"Surprising","short":"Not tall; brief","should":"Ought to","slapping":"Smacking","snakes":"Slithering reptiles","sneaking":"Creeping quietly","snook":"Florida game fish","space":"Outer ___","spotted":"Seen","st":"Saint, abbreviated","stand":"___ your ground","state":"One of fifty","station":"Fire ___","stay":"Remain","stays":"Remains","stealing":"Taking without paying","steals":"Takes without paying","stole":"Took without paying","stolen":"Taken without paying","street":"Road in town","takes":"Grabs","target":"Big-box store with a bullseye logo","teeth":"Things in a mouth","thanks":"Expresses gratitude","theft":"Stealing","them":"Those people or things","throw":"Toss","tied":"Knotted, fastened","tiktok":"Short-video app","timing":"When something happens","tooth":"Something in a mouth","top":"Best, first","train":"Rail vehicle","trap":"Catch","traps":"Catches","tree":"Plant with a trunk","tries":"Attempts","trouble":"Problems","trying":"Attempting","tub":"Hot ___","turning":"Switching (to)","unleashes":"Lets loose","up":"Opposite of down","upon":"On","upset":"Annoyed","use":"Function, ability to work","uses":"Employs","using":"Employing","van":"___ Buren","venomous":"Poisonous, like some snakes","viral":"Spreading fast online","vodka":"Clear liquor","voyage":"Long trip by sea","walk":"Go on foot","warns":"Cautions","was":"Past of \"is\"","way":"Method","while":"During","who":"Which person","win":"Come in first","wings":"Bird parts, often with hot sauce","wont":"\"Will not,\" contracted","worst":"Least good","worth":"Value","wrestles":"Grapples with","yard":"Lawn","your":"Belonging to you"};
 // Short words that start out visible
@@ -243,7 +261,7 @@ const today = new Date();
 const dayNum = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
 let idx = dayNum % POOL.length, label = `Daily #${idx + 1} · ${today.toDateString()}`;
 
-let words, how, hintN, sel, reveals, hints, wrong, finished;
+let words, how, hintN, sel, reveals, hints, wrong, finished, wrongList, typed = "";
 // Hint 1 = letter count, hint 2 = clue (if the word has one), then one letter per hint.
 const clueOf = i => CLUES[clean(words[i])];
 const lettersShown = i => Math.max(0, hintN[i] - (clueOf(i) ? 2 : 1));
@@ -252,14 +270,14 @@ function load() {
   words = POOL[idx].split(/\s+/);
   how = words.map((w, i) => (i < 2 && /^(florida|man,?)$/i.test(w)) || FREE.has(clean(w)) || !clean(w) ? "free" : null);
   hintN = words.map(() => 0);
-  reveals = 0; hints = 0; wrong = 0; finished = false;
+  reveals = 0; hints = 0; wrong = 0; finished = false; wrongList = []; typed = "";
   // show the most guessable words until only the hidden quota is left
   const content = how.filter(h => !h).length;
   const toHide = Math.min(MAX_HIDDEN, Math.ceil(content / 2));
   for (let n = content - toHide; n > 0; n--) how[easiest()] = "start";
   sel = firstHidden();
-  $("dayinfo").textContent = label;
   $("done").hidden = true; $("play").hidden = false; $("msg").textContent = "";
+  showGuesses(false);
   render();
 }
 
@@ -274,31 +292,49 @@ function easiest() {
 function render() {
   $("headline").innerHTML = words.map((w, i) => {
     if (how[i]) return esc(w);
-    // hint 1 = letter count (one block per letter); hint 2+ = letters one at a time
-    const c = clean(w), n = lettersShown(i), shown = !hintN[i] ? BLANK : c.slice(0, n) + "_".repeat(c.length - n);
-    const style = i === sel ? "outline:3px solid; cursor:pointer" : "cursor:pointer";
-    return `<span data-i="${i}" style="${style}">${shown}</span>`;
+    // unhinted: same-size blank; hint 1 = one underscore per letter; later hints fill in letters
+    const c = clean(w), n = lettersShown(i);
+    const shown = !hintN[i] ? BLANK : (c.slice(0, n) + "_".repeat(c.length - n)).split("").join("\u2009");
+    if (i === sel && !finished) return `<input id="guess" class="blank" data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type your guess" placeholder="${hintN[i] ? shown : ""}" data-shown="${esc(shown)}">`;
+    return `<span class="blank" data-i="${i}">${shown}</span>`;
   }).join(" ");
-  $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = () => { sel = +s.dataset.i; $("msg").textContent = ""; render(); $("guess").focus(); });
+  $("headline").querySelectorAll("span[data-i]").forEach(s => s.onclick = e => { e.stopPropagation(); sel = +s.dataset.i; typed = ""; render(); });
+  const input = $("guess");
+  if (input) {
+    input.value = typed;
+    const size = () => { input.style.width = Math.max(width(input.dataset.shown), width(input.value)) + "px"; };
+    input.oninput = () => { typed = input.value; size(); };
+    input.onkeydown = e => { if (e.key === "Enter") guess(); };
+    size();
+    if (document.getElementById("howto").hidden && document.getElementById("enter").hidden) input.focus();
+  }
+  // the clue for the selected word, once its second hint is taken
+  $("msg").textContent = sel !== null && hintN[sel] >= 2 && clueOf(sel) ? clueOf(sel) : "";
   const left = how.filter(h => !h).length;
-  $("sel").textContent = sel === null ? "" : `Selected: word ${sel + 1} of ${words.length}`
-    + (hintN[sel] >= 2 && clueOf(sel) ? ` · Clue: ${clueOf(sel)}` : "");
-  $("stats").textContent = `Hidden words left: ${left} · Hints: ${hints} · Reveals: ${reveals} · Wrong guesses: ${wrong}`;
   if (!left && !finished) finish();
+}
+
+// width of text in the headline font, for sizing the typing box
+function width(text) { const m = $("measure"); m.textContent = text || ""; return Math.ceil(m.getBoundingClientRect().width / scaleNow()) + 4; }
+function scaleNow() { const t = $("measure").closest(".stage").style.transform.match(/scale\(([\d.]+)\)/); return t ? +t[1] : 1; }
+
+function showGuesses(open) {
+  $("guessesBtn").hidden = open; $("guessList").hidden = !open;
+  if (open) $("guessList").innerHTML = wrongList.length ? wrongList.map(w => `<li>${esc(w)}</li>`).join("") : "<li>none yet</li>";
 }
 
 function guess() {
   if (finished || sel === null) return;
-  const t = clean($("guess").value);
-  $("guess").value = "";
-  if (!t) return;
+  const raw = typed.trim(), t = clean(raw);
+  typed = "";
+  if (!t) return render();
   if (t === clean(words[sel])) {
     how[sel] = hintN[sel] ? "hinted" : "guessed";
-    $("msg").textContent = `Yes: ${words[sel]}`;
     sel = firstHidden();
   } else {
     wrong++;
-    $("msg").textContent = `"${t}" isn't that word.`;
+    wrongList.push(raw.toLowerCase());
+    if (!$("guessList").hidden) showGuesses(true);
   }
   render();
 }
@@ -320,18 +356,21 @@ function revealOne() {
 
 function finish() {
   finished = true;
-  $("play").hidden = true; $("done").hidden = false;
+  $("play").hidden = true; $("done").hidden = false; $("msg").textContent = "";
   const grid = how.filter(h => h !== "free" && h !== "start").map(h => ({guessed: "🟩", hinted: "🟨"}[h] || "⬛")).join("");
   $("share").textContent = `Florida Man Daily #${idx + 1}\n${grid}\nHints: ${hints} · Reveals: ${reveals} · Wrong guesses: ${wrong}`;
 }
 
-$("guess").addEventListener("keydown", e => { if (e.key === "Enter") guess(); });
-$("go").onclick = guess;
-$("reveal").onclick = revealOne;
 $("hint").onclick = hint;
+$("guessesBtn").onclick = () => showGuesses(true);
+$("guessList").onclick = () => showGuesses(false);
+$("help").onclick = () => { document.getElementById("howto").hidden = false; };
+// clicking empty space keeps the typing cursor in the selected blank
+$("game").addEventListener("click", e => { if (!e.target.closest("button, a, input, .blank") && $("guess")) $("guess").focus(); });
 $("copy").onclick = () => navigator.clipboard.writeText($("share").textContent)
   .then(() => $("copy").textContent = "Copied!").catch(() => $("copy").textContent = "Copy failed. Select the text above.");
-$("random").onclick = e => { e.preventDefault(); idx = Math.floor(Math.random() * POOL.length); label = `Random #${idx + 1} (testing)`; load(); };
+// For testing: add ?random to the address to play a random headline instead of today's.
+if (/[?&]random\b/.test(location.search)) { idx = Math.floor(Math.random() * POOL.length); label = `Random #${idx + 1} (testing)`; }
 load();
 </script>
 </body>
