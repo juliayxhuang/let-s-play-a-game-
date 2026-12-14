@@ -3,8 +3,47 @@
 <head>
 <meta charset="utf-8">
 <title>Florida Man Daily (skeleton)</title>
+<style>
+  /* How-to-play screen, from the Figma frame (1512 x 982). */
+  @font-face {
+    font-family: "ABC Areal Mono";
+    src: url("../ABCAreal/ABC%20Areal%20Mono/WOFF2/ABCArealMono-Regular.woff2") format("woff2");
+    font-weight: 400; font-style: normal; font-display: block;
+  }
+  @font-face {
+    font-family: "ABC Stefan Bubble";
+    src: local("ABC Stefan Trial Bubble"), local("ABCStefanTrial-Bubble"), local("ABC Stefan Bubble");
+  }
+  #howto { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow-x: hidden; overflow-y: auto; }
+  #howto[hidden] { display: none; }
+  #howto .stage { position: relative; width: 1512px; height: 982px; left: 50%; margin-left: -756px;
+    transform-origin: top center; color: #000; line-height: normal; font-style: normal;
+    font-family: "ABC Areal Mono", ui-monospace, Menlo, monospace; font-weight: 400; font-size: 36px; }
+  #howto .howto-title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center; white-space: nowrap; }
+  #howto .howto-body { position: absolute; margin: 0; font-size: 36px; }
+  #howto .howto-close { position: absolute; left: 1366px; top: 36px; padding: 0; border: 0; background: none;
+    font: inherit; color: inherit; cursor: pointer; }
+  #howto .howto-title { left: 50%; top: 300px; transform: translateX(-50%);
+    font-family: "Hoefler Text", Georgia, serif; }
+  #howto .howto-body { left: 295px; top: 414px; width: 938px; height: 74px; }
+</style>
 </head>
 <body>
+<div id="howto" role="dialog" aria-label="How to play">
+  <div class="stage">
+    <button class="howto-close" type="button">Close</button>
+    <h1 class="howto-title">Welcome to Only in Florida</h1>
+    <p class="howto-body">One real Florida Man headline a day, the same for everyone. Uncover the blacked-out words by guessing them.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('howto'), stage = box.querySelector('.stage');
+  function fit() { stage.style.transform = 'scale(' + Math.min(1, window.innerWidth / 1512) + ')'; }
+  window.addEventListener('resize', fit); fit();
+  box.querySelector('.howto-close').onclick = function () { box.hidden = true; };
+})();
+</script>
 <h1>Florida Man Daily (skeleton)</h1>
 <p>One real Florida Man headline a day, the same for everyone. Uncover the blacked-out words by guessing them.
 Stuck? Take a hint (first the letter count, then one letter at a time) or reveal the word, but fewer hints and reveals means a better score.<br>

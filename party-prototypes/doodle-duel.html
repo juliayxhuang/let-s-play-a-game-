@@ -12,8 +12,47 @@
      PeerJS connects devices by room code through PeerJS's free public server. Both need internet. -->
 <script src="https://unpkg.com/@tensorflow/tfjs@4.22.0/dist/tf.es2017.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js" crossorigin="anonymous"></script>
+<style>
+  /* How-to-play screen, from the Figma frame (1512 x 982). */
+  @font-face {
+    font-family: "ABC Areal Mono";
+    src: url("../ABCAreal/ABC%20Areal%20Mono/WOFF2/ABCArealMono-Regular.woff2") format("woff2");
+    font-weight: 400; font-style: normal; font-display: block;
+  }
+  @font-face {
+    font-family: "ABC Stefan Bubble";
+    src: local("ABC Stefan Trial Bubble"), local("ABCStefanTrial-Bubble"), local("ABC Stefan Bubble");
+  }
+  #howto { position: fixed; inset: 0; z-index: 1000; background: #fff; overflow-x: hidden; overflow-y: auto; }
+  #howto[hidden] { display: none; }
+  #howto .stage { position: relative; width: 1512px; height: 982px; left: 50%; margin-left: -756px;
+    transform-origin: top center; color: #000; line-height: normal; font-style: normal;
+    font-family: "ABC Areal Mono", ui-monospace, Menlo, monospace; font-weight: 400; font-size: 36px; }
+  #howto .howto-title { position: absolute; margin: 0; font-weight: 400; font-size: 72px; text-align: center; white-space: nowrap; }
+  #howto .howto-body { position: absolute; margin: 0; font-size: 36px; }
+  #howto .howto-close { position: absolute; left: 1366px; top: 36px; padding: 0; border: 0; background: none;
+    font: inherit; color: inherit; cursor: pointer; }
+  #howto .howto-title { left: 50%; top: 256px; transform: translateX(-50%);
+    font-family: "ABC Stefan Bubble", "ABC Areal Mono", ui-monospace, monospace; }
+  #howto .howto-body { left: 295px; top: 408px; width: 943px; height: 311px; }
+</style>
 </head>
 <body>
+<div id="howto" role="dialog" aria-label="How to play">
+  <div class="stage">
+    <button class="howto-close" type="button">Close</button>
+    <h1 class="howto-title">welcome to doodle duel</h1>
+    <p class="howto-body">Everyone joins a room on their own device. Each round, one player draws a secret word while everyone else types guesses, and an AI guesses too. If a friend gets it first, you guys score! If the AI gets it first, or nobody gets it before time runs out, the AI scores. No spelling!</p>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('howto'), stage = box.querySelector('.stage');
+  function fit() { stage.style.transform = 'scale(' + Math.min(1, window.innerWidth / 1512) + ')'; }
+  window.addEventListener('resize', fit); fit();
+  box.querySelector('.howto-close').onclick = function () { box.hidden = true; };
+})();
+</script>
 <h1>Doodle Duel (skeleton)</h1>
 <p>Everyone joins a room on their own device. Each round, one player draws a secret word while everyone else types guesses, and an AI guesses too. If a friend gets it first, you guys score! If the AI gets it first, or nobody gets it before time runs out, the AI scores. No spelling!</p>
 <pre id="errors" style="color:red"></pre>
