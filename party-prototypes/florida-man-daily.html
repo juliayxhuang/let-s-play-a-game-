@@ -56,6 +56,7 @@
   #game button.top-title { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
   #board { width: min(100%, 19em); font-size: var(--big); }
   #headline { font-size: var(--big); }
+  @media (max-width: 760px) { #headline { line-height: 1.35; } }   /* room for the hint dashes between lines on phones */
   /* Each blank is as wide as its hidden word, selected or not, so the headline never reflows.
      Unhinted: one underline. After the first hint: one dash per letter, revealed letters in orange.
      The selected blank's underline turns orange and you type right on it. */
