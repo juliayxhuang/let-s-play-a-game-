@@ -410,10 +410,24 @@ function leaveRoom() {
   renderSettings();
 }
 
+// No name yet: still show the chosen option in bubble letters, and open it once a name is typed.
+let pendingMode = "";
+function pick(as) {
+  pendingMode = as;
+  $("hostBtn").classList.toggle("on", as === "host"); $("joinBtn").classList.toggle("on", as === "join");
+}
+function nameDone() {
+  if (!pendingMode || !$("nameInput").value.trim()) return;
+  const m = pendingMode; pendingMode = ""; $(m + "Btn").click();
+}
+$("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") nameDone(); });
+$("nameInput").addEventListener("change", nameDone);
+
 $("hostBtn").onclick = () => {
   if (mode === "host") return;
   if (mode === "join") leaveRoom();
-  if (!readName()) return;
+  if (!readName()) { pick("host"); return; }
+  pendingMode = "";
   const code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join("");
   enterRoom("host");
   say("Creating room...");
@@ -443,7 +457,8 @@ function showCodeInput() {
 $("joinBtn").onclick = () => {
   if (mode === "join") { if (!peer) showCodeInput(); return; }
   if (mode === "host") leaveRoom();
-  if (!readName()) return;
+  if (!readName()) { pick("join"); return; }
+  pendingMode = "";
   enterRoom("join");
   showCodeInput();
 };
