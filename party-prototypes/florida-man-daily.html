@@ -418,6 +418,18 @@ let idx = dayNum % POOL.length, label = `Daily #${idx + 1} · ${today.toDateStri
 let words, how, hintN, sel, reveals, hints, wrong, finished, wrongList, typed = "";
 // Hint 1 = letter count, hint 2 = clue (if the word has one), then one letter per hint.
 const clueOf = i => CLUES[clean(words[i])];
+// a guess is "close" if it is one letter off (two for long words) or shares the start of the word, like arrest / arrested
+function isClose(g, w) {
+  if (g.length < 3 || w.length < 3) return false;
+  const stem = Math.min(g.length, w.length);
+  if (stem >= 4 && Math.abs(g.length - w.length) <= 3 && g.slice(0, stem) === w.slice(0, stem)) return true;
+  const d = Array.from({ length: g.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= w.length; j++) d[0][j] = j;
+  for (let i = 1; i <= g.length; i++) for (let j = 1; j <= w.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (g[i - 1] === w[j - 1] ? 0 : 1));
+  return d[g.length][w.length] <= (w.length >= 8 ? 2 : 1);
+}
+let closeNote = false;
 const lettersShown = i => Math.max(0, hintN[i] - (clueOf(i) ? 2 : 1));
 
 function load() {
@@ -469,7 +481,8 @@ function render() {
     if (document.getElementById("howto").hidden && document.getElementById("enter").hidden) input.focus();
   }
   // the clue for the selected word, once its second hint is taken
-  $("msg").textContent = sel !== null && hintN[sel] >= 2 && clueOf(sel) ? clueOf(sel) : "";
+  $("msg").textContent = closeNote ? "So close! Try again." : sel !== null && hintN[sel] >= 2 && clueOf(sel) ? clueOf(sel) : "";
+  closeNote = false;
   const left = how.filter(h => !h).length;
   if (!left && !finished) finish();
 }
@@ -498,6 +511,7 @@ function guess() {
   } else {
     wrong++;
     wrongList.push(raw.toLowerCase());
+    closeNote = isClose(t, clean(words[sel]));
     if (!$("guessList").hidden) showGuesses(true);
   }
   render();
