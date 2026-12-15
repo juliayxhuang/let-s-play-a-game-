@@ -405,6 +405,7 @@ function enterRoom(as) {
 // Switching between host and join: close the current room or connection and start over.
 function leaveRoom() {
   const old = peer;
+  readyWanted = false;
   peer = null; hostConn = null; isHost = false; myId = null; mode = "";   // cleared first: destroy() fires "close" right away
   if (old) { try { old.destroy(); } catch (e) {} }
   Object.keys(conns).forEach(k => delete conns[k]);
@@ -426,6 +427,7 @@ function nameDone() {
   myName = v; $("nameShown").textContent = v;
   $("nameInput").classList.add("hidden"); $("nameShown").classList.remove("hidden");
   if (isHost) { const me = game.players.find(pl => pl.id === myId); if (me) me.name = v; settingsChanged(); }
+  if (readyWanted && mode === "join" && !peer) joinRoom();
 }
 $("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") nameDone(); });
 $("nameInput").addEventListener("change", nameDone);
@@ -459,6 +461,7 @@ function showCodeInput() {
   codeBox(`<span>Enter Room code:</span><input id="codeInput" class="bubble" maxlength="4" autocomplete="off" spellcheck="false" aria-label="Room code">`);
   $("codeInput").focus();
   $("codeInput").addEventListener("keydown", e => { if (e.key === "Enter") $("goBtn").click(); });
+  $("codeInput").addEventListener("input", e => { if (readyWanted && myName && !peer && e.target.value.trim().length === 4) joinRoom(); });
 }
 $("joinBtn").onclick = () => {
   if (mode === "join") { if (!peer) showCodeInput(); return; }
@@ -468,11 +471,16 @@ $("joinBtn").onclick = () => {
   showCodeInput();
 };
 
+// Ready shows in bubble letters as soon as it's clicked; if the name or code is missing it waits for them.
+let readyWanted = false;
 function joinRoom() {
+  readyWanted = true;
+  $("goBtn").innerHTML = `<span class="bubble">Ready</span>`;
   if (!myName && !readName()) return;
-  nameDone();
+  $("nameInput").classList.add("hidden"); $("nameShown").classList.remove("hidden");
   const code = $("codeInput").value.trim().toUpperCase();
   if (code.length !== 4) { $("codeInput").focus(); return; }
+  readyWanted = false;
   $("goBtn").innerHTML = `<span class="bubble">Ready</span>, joining`;
   peer = new Peer(undefined, peerOptions());
   peer.on("open", id => {
@@ -489,7 +497,7 @@ function joinRoom() {
     hostConn.on("close", () => { if (hostConn === conn) showError("Lost connection to the host."); });
   });
   peer.on("error", err => {
-    peer.destroy(); peer = null; $("goBtn").textContent = "Ready";
+    peer.destroy(); peer = null; readyWanted = false; $("goBtn").textContent = "Ready";
     say(err.type === "peer-unavailable" ? "No room with that code." : "Couldn't join: " + err.type);
     setTimeout(() => { if (!peer) showCodeInput(); }, 1500);
   });
@@ -549,9 +557,14 @@ function pickWord() {
   return w;
 }
 
+// a short note in the bubble, then the room code comes back
+function hostNote(text) {
+  say(text); clearTimeout(hostNote.t);
+  hostNote.t = setTimeout(() => { if (mode === "host" && !game.live) codeBox(`<span>Room code:</span><span class="bubble">${$("roomShown").textContent}</span>`); }, 2500);
+}
 function startRound() {
-  if (game.players.length < MIN_PLAYERS) { say(`Waiting for at least ${MIN_PLAYERS} players...`); return; }
-  if (!model) { say("Loading AI model..."); return; }
+  if (game.players.length < MIN_PLAYERS) { hostNote(`Need at least ${MIN_PLAYERS} players to start`); return; }
+  if (!model) { hostNote("Loading the AI, try again in a moment"); return; }
   game.round++;
   game.drawerIndex = (game.drawerIndex + 1) % game.players.length;
   game.word = pickWord();
