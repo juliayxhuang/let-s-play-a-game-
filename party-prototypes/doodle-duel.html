@@ -445,7 +445,7 @@ function joinRoom() {
       hostConn.send({ type: "join", name: myName });
       $("roomShown").textContent = code;
       $("goBtn").innerHTML = `<span class="bubble">Ready</span>, waiting`;
-      codeBox(`<span>Room code:</span><span class="bubble">${code}</span>`);
+      codeBox(`<span>Enter Room code:</span><span class="bubble">${code}</span>`);
     });
     hostConn.on("data", onUpdate);
     hostConn.on("close", () => showError("Lost connection to the host."));
